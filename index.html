@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090711">
+<title>SUHAG DIAMOND STORE</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap');
+
+:root{
+ --bg:#090711;--card:#171326;--purple:#955cff;
+ --gold:#ffc857;--muted:#aaa2ba;--green:#27d69a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:85px}
+body{
+ margin:0;background:var(--bg);color:white;
+ font-family:'Hind Siliguri',sans-serif;
+ padding-bottom:85px;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.topbar{
+ position:sticky;top:0;z-index:10;
+ background:#100d1b;border-bottom:1px solid #302440;
+ padding:12px 5%;display:flex;
+ align-items:center;justify-content:space-between;
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.logo{
+ width:42px;height:42px;border-radius:13px;
+ display:grid;place-items:center;
+ background:linear-gradient(135deg,#a855f7,#5523b5);
+ font-size:23px;
+}
+.brand span{color:var(--gold)}
+.navbtn{
+ background:#251b39;color:white;border:1px solid #594276;
+ border-radius:10px;padding:9px 12px;
+}
+.container{max-width:1050px;margin:auto;padding:17px}
+.hero{
+ margin-top:16px;padding:30px 22px;
+ border:1px solid #51377b;border-radius:22px;
+ background:radial-gradient(circle at 90% 20%,#65349b,transparent 38%),
+ linear-gradient(120deg,#241438,#100d1b);
+ position:relative;overflow:hidden;
+}
+.hero small{color:var(--gold);font-weight:700}
+.hero h1{font-size:clamp(30px,7vw,47px);line-height:1.2;margin:12px 0}
+.hero h1 span{color:#c39aff}
+.hero p{color:#d1c6e0;max-width:520px}
+.hero-icon{
+ position:absolute;right:7%;top:22%;
+ font-size:clamp(65px,15vw,115px);
+ filter:drop-shadow(0 0 20px #a855f7);
+}
+.notice{
+ display:none;margin-top:15px;padding:12px;
+ background:#241b39;border:1px solid #6848a2;
+ border-radius:12px;color:#e6d9ff;
+}
+.heading{
+ display:flex;align-items:center;justify-content:space-between;
+ margin:27px 0 14px;
+}
+.heading h2{margin:0;font-size:21px}
+.heading small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.package{
+ background:linear-gradient(145deg,#201932,#12101c);
+ border:1px solid #39304d;border-radius:16px;
+ padding:15px 10px;text-align:center;
+}
+.package.selected{
+ border:2px solid var(--gold);
+ background:linear-gradient(145deg,#38234d,#171222);
+}
+.diamond{font-size:33px}
+.package h3{font-size:17px;margin:5px 0}
+.price{color:var(--gold);font-size:22px;font-weight:800}
+.package button{
+ width:100%;margin-top:10px;padding:9px 5px;
+ background:#39215c;color:white;border:1px solid #8053b9;
+ border-radius:9px;
+}
+.package.selected button{background:var(--purple)}
+.panel{
+ background:var(--card);border:1px solid #302743;
+ border-radius:17px;padding:18px;margin-top:17px;
+}
+.panel h2{font-size:20px;margin:0 0 15px}
+.field{margin-bottom:14px}
+.field label{display:block;margin-bottom:6px;color:#ddd3eb;font-weight:600}
+.field input{
+ width:100%;padding:13px;border-radius:10px;
+ border:1px solid #443955;background:#0e0c16;color:white;
+ outline:none;
+}
+.field input:focus{border-color:var(--purple)}
+.payment-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pay-option{
+ padding:14px;border:1px solid #443955;border-radius:12px;
+ background:#100e19;color:white;
+}
+.pay-option.active{border:2px solid var(--gold);background:#281b37}
+.pay-option b{display:block;font-size:19px}
+.pay-option small{color:var(--muted)}
+.pay-info{
+ padding:12px;margin-top:12px;border-radius:10px;
+ background:#211a30;color:#e0d7ee;font-size:14px;
+}
+.submit{
+ width:100%;padding:15px;border:0;border-radius:12px;
+ background:linear-gradient(100deg,#985bfa,#5c2db3);
+ color:white;font-size:18px;font-weight:800;
+}
+.submit:disabled{opacity:.5;cursor:not-allowed}
+.result{
+ display:none;padding:15px;margin-top:14px;
+ background:#122b25;border:1px solid #247e61;
+ border-radius:12px;overflow-wrap:anywhere;
+}
+.result.error{background:#321a22;border-color:#8b3449}
+.result h3{margin:0 0 8px}
+.track-row{display:flex;gap:8px}
+.track-row input{
+ flex:1;min-width:0;padding:12px;
+ border-radius:10px;border:1px solid #443955;
+ background:#0e0c16;color:white;
+}
+.track-row button{
+ padding:10px 15px;border:0;border-radius:9px;
+ color:white;background:#7043c1;
+}
+.track-row button:disabled{opacity:.6;cursor:not-allowed}
+.status{
+ display:inline-block;padding:6px 12px;
+ border-radius:30px;background:#3b2b50;color:#e5c8ff;
+}
+
+/* CUSTOMER SUPPORT */
+.support-card{
+ background:linear-gradient(135deg,#211633,#11101c);
+ border:1px solid #493365;border-radius:15px;
+ padding:17px;text-align:center;
+}
+.support-icon{font-size:42px;margin-bottom:5px}
+.support-card h3{margin:5px 0;font-size:19px}
+.support-card p{color:var(--muted);font-size:14px}
+.support-note{color:#d6c7ed;font-size:13px;margin:12px 0}
+.support-links{display:grid;gap:10px;margin-top:15px}
+.support-btn{
+ display:none;text-decoration:none;color:white;
+ padding:12px;border-radius:10px;font-weight:700;
+}
+.whatsapp-btn{background:#168c54}
+.messenger-btn{background:#1769df}
+
+/* BOTTOM NAVIGATION */
+.bottom-nav{
+ position:fixed;bottom:0;left:0;width:100%;
+ z-index:100;background:#100d1b;
+ border-top:1px solid #493568;
+ display:grid;grid-template-columns:repeat(3,1fr);
+ padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+}
+.bottom-nav button{
+ border:0;background:transparent;color:#a99dbb;
+ padding:5px 2px;font-size:12px;
+ display:flex;flex-direction:column;
+ align-items:center;gap:3px;
+}
+.bottom-nav button span{font-size:21px}
+.bottom-nav button.active{color:#d0aaff;font-weight:800}
+.bottom-nav button.active span{filter:drop-shadow(0 0 7px #a855f7)}
+
+footer{text-align:center;padding:30px 10px;color:#91899f;font-size:13px}
+footer b{color:var(--gold)}
+@media(max-width:650px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .hero{padding:25px 17px}
+ .hero-icon{right:3%;top:32%}
+ .hero p{max-width:76%}
+}
+@media(max-width:370px){
+ .grid{gap:8px}
+ .package{padding:12px 6px}
+ .brand{font-size:15px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+ <div class="brand">
+  <div class="logo">💎</div>
+  <div>SUHAG <span>DIAMOND</span></div>
+ </div>
+ <button class="navbtn" onclick="goSection('tracking')">
+  Order Track
+ </button>
+</header>
+
+<main class="container">
+
+<section class="hero" id="home">
+ <small>✦ PREMIUM GAMING STORE ✦</small>
+ <h1>FREE FIRE<br><span>DIAMOND TOP UP</span></h1>
+ <p>আপনার পছন্দের Diamond Package নির্বাচন করুন এবং সহজেই অর্ডার করুন।</p>
+ <div class="hero-icon">💎</div>
+</section>
+
+<div id="notice" class="notice"></div>
+
+<section id="packageSection">
+ <div class="heading">
+  <h2>💎 Diamond Packages</h2>
+  <small>Choose Package</small>
+ </div>
+ <div class="grid" id="packages"></div>
+</section>
+
+<section class="panel" id="order">
+ <h2>🎮 Player Information</h2>
+ <div class="field">
+  <label>Player UID *</label>
+  <input id="playerUID" type="text" inputmode="numeric"
+   placeholder="Free Fire UID লিখুন" maxlength="25">
+ </div>
+ <div class="field">
+  <label>Server ID *</label>
+  <input id="serverID" type="text"
+   placeholder="Server ID লিখুন (যেমন: BD, IND)" maxlength="20">
+ </div>
+ <div class="field">
+  <label>মোবাইল নম্বর *</label>
+  <input id="customerPhone" type="tel"
+   placeholder="01XXXXXXXXX" maxlength="15">
+ </div>
+</section>
+
+<section class="panel">
+ <h2>💳 Payment Method</h2>
+ <div class="payment-grid">
+  <button class="pay-option active" id="payBkash"
+   onclick="choosePayment('bKash')">
+   <b style="color:#ff77a9">bKash</b>
+   <small>Mobile Banking</small>
+  </button>
+  <button class="pay-option" id="payNagad"
+   onclick="choosePayment('Nagad')">
+   <b style="color:#ff9b50">Nagad</b>
+   <small>Mobile Banking</small>
+  </button>
+ </div>
+
+ <div class="pay-info" id="paymentInfo">
+  পেমেন্ট নম্বর এখনো যুক্ত করা হয়নি। নম্বর নিশ্চিত না হওয়া পর্যন্ত টাকা পাঠাবেন না।
+ </div>
+
+ <div class="field" style="margin-top:15px">
+  <label>Transaction ID *</label>
+  <input id="transactionID" type="text"
+   placeholder="Transaction ID লিখুন" maxlength="30">
+ </div>
+ <div class="field">
+  <label>Selected Package</label>
+  <input id="selectedInfo" readonly placeholder="একটি Package নির্বাচন করুন">
+ </div>
+ <button class="submit" id="submitOrder" onclick="placeOrder()">
+  অর্ডার কনফার্ম করুন
+ </button>
+ <div class="result" id="orderResult"></div>
+</section>
+
+<section class="panel" id="tracking">
+ <h2>📦 My Order Status</h2>
+ <p style="color:var(--muted);font-size:14px">
+  আপনার Order ID দিয়ে অর্ডারের অবস্থা দেখুন।
+ </p>
+ <div class="track-row">
+  <input id="trackCode" type="text" placeholder="Order ID লিখুন">
+  <button id="trackBtn" onclick="trackOrder()">Track</button>
+ </div>
+ <div class="result" id="trackResult"></div>
+</section>
+
+<!-- CUSTOMER SUPPORT SECTION -->
+<section class="panel" id="support">
+ <h2>🎧 Customer Support</h2>
+ <div class="support-card">
+  <div class="support-icon">🎧</div>
+  <h3>আপনার কি সাহায্য প্রয়োজন?</h3>
+  <p>অর্ডার, পেমেন্ট অথবা Diamond Top-Up সংক্রান্ত সমস্যায় আমাদের সঙ্গে যোগাযোগ করুন।</p>
+  <div class="support-note" id="supportStatus">
+   Support Team-এর তথ্য লোড হচ্ছে...
+  </div>
+  <div class="support-links">
+   <a id="whatsappSupport" class="support-btn whatsapp-btn"
+    href="#" target="_blank" rel="noopener">
+    WhatsApp-এ যোগাযোগ করুন
+   </a>
+   <a id="messengerSupport" class="support-btn messenger-btn"
+    href="#" target="_blank" rel="noopener">
+    Facebook Messenger-এ যোগাযোগ করুন
+   </a>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<footer>
+ <b>SUHAG DIAMOND STORE</b><br>
+ Premium Free Fire Diamond Top-Up<br>
+ © 2026 All Rights Reserved.
+</footer>
+
+<!-- FIXED BOTTOM NAVIGATION -->
+<nav class="bottom-nav">
+ <button class="active" onclick="goSection('home',this)">
+  <span>⌂</span>Home
+ </button>
+ <button onclick="goSection('tracking',this)">
+  <span>📦</span>My Order Status
+ </button>
+ <button onclick="goSection('support',this)">
+  <span>🎧</span>Support
+ </button>
+</nav>
+
+<script type="module">
+
+import {initializeApp}
+ from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+
+import {
+ getFirestore,collection,getDocs,doc,
+ getDoc,setDoc,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+/* ============ FIREBASE SETTINGS ============ */
+const firebaseConfig = {
+  apiKey: "AIzaSyBxoFJpYhSMlKHtm5nOVcNb5-gnQdFBaHc",
+  authDomain: "suhag-store.firebaseapp.com",
+  projectId: "suhag-store",
+  storageBucket: "suhag-store.firebasestorage.app",
+  messagingSenderId: "101953108593",
+  appId: "1:101953108593:web:237e9a85e106c6e0d979d0",
+  measurementId: "G-F9KCD2R3TW"
+};
+/* =========================================== */
+
+const $=id=>document.getElementById(id);
+
+let db=null;
+let fbReady=false;
+let selectedPackage=null;
+let paymentMethod="bKash";
+
+let settings={
+ bkashNumber:"",
+ nagadNumber:"",
+ notice:"",
+ maintenanceMode:false,
+ supportNumber:"",
+ messengerLink:""
+};
+
+const defaultPackages=[
+ {id:"p25",name:"25 Diamonds",diamonds:25,price:25,active:true},
+ {id:"p50",name:"50 Diamonds",diamonds:50,price:45,active:true},
+ {id:"p115",name:"115 Diamonds",diamonds:115,price:90,active:true},
+ {id:"p240",name:"240 Diamonds",diamonds:240,price:180,active:true},
+ {id:"p610",name:"610 Diamonds",diamonds:610,price:450,active:true},
+ {id:"p1240",name:"1240 Diamonds",diamonds:1240,price:900,active:true}
+];
+
+let currentPackages=defaultPackages;
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function showResult(id,message,error=false){
+ const box=$(id);
+ box.style.display="block";
+ box.className=error?"result error":"result";
+ box.innerHTML=message;
+}
+
+/* ============ BOTTOM NAVIGATION ============ */
+window.goSection=function(id,button){
+ const section=$(id);
+ if(!section)return;
+ section.scrollIntoView({behavior:"smooth",block:"start"});
+
+ document.querySelectorAll(".bottom-nav button").forEach(b=>{
+  b.classList.remove("active");
+ });
+
+ if(button)button.classList.add("active");
+ else{
+  const navButtons=document.querySelectorAll(".bottom-nav button");
+  if(id==="home")navButtons[0].classList.add("active");
+  if(id==="tracking")navButtons[1].classList.add("active");
+  if(id==="support")navButtons[2].classList.add("active");
+ }
+};
+
+/* ============ SUPPORT ============ */
+function normalizeBDNumber(raw){
+ const digits=String(raw||"").replace(/[^0-9]/g,"");
+ if(!digits)return "";
+ if(digits.startsWith("880"))return digits;
+ if(digits.startsWith("0"))return "880"+digits.slice(1);
+ return "880"+digits;
+}
+
+function updateSupport(){
+ const number=normalizeBDNumber(
+  settings.supportNumber||settings.whatsappNumber||""
+ );
+ const messenger=String(settings.messengerLink||"").trim();
+
+ const whatsappLink=$("whatsappSupport");
+ const messengerLink=$("messengerSupport");
+ const status=$("supportStatus");
+
+ let available=false;
+
+ if(number){
+  whatsappLink.href="https://wa.me/"+number;
+  whatsappLink.style.display="block";
+  available=true;
+ }else{
+  whatsappLink.style.display="none";
+ }
+
+ if(/^https:\/\/(www\.)?(m\.)?(facebook|messenger)\.com\//i.test(messenger)){
+  messengerLink.href=messenger;
+  messengerLink.style.display="block";
+  available=true;
+ }else{
+  messengerLink.style.display="none";
+ }
+
+ status.textContent=available
+  ?"নিচের বাটনে চাপ দিয়ে আমাদের Support Team-এর সঙ্গে যোগাযোগ করুন।"
+  :"Customer Support-এর যোগাযোগ নম্বর এখনো যুক্ত করা হয়নি।";
+}
+
+/* ============ PACKAGES ============ */
+function renderPackages(packages){
+ currentPackages=packages;
+
+ if(!packages.length){
+  $("packages").innerHTML=
+   '<div style="grid-column:1/-1;text-align:center;padding:20px">কোনো Package পাওয়া যায়নি।</div>';
+  return;
+ }
+
+ $("packages").innerHTML=packages.map(p=>`
+  <div class="package ${selectedPackage?.id===p.id?"selected":""}">
+   <div class="diamond">💎</div>
+   <h3>${escapeHTML(p.name)}</h3>
+   <div class="price">৳${Number(p.price)}</div>
+   <button type="button" data-id="${escapeHTML(p.id)}">
+    ${selectedPackage?.id===p.id?"Selected ✓":"Select Package"}
+   </button>
+  </div>
+ `).join("");
+
+ $("packages").querySelectorAll("[data-id]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+   const p=currentPackages.find(x=>String(x.id)===btn.dataset.id);
+   if(p)selectPackage(p);
+  });
+ });
+}
+
+function selectPackage(p){
+ selectedPackage=p;
+ $("selectedInfo").value=`${p.name} - ৳${p.price}`;
+ renderPackages(currentPackages);
+ $("order").scrollIntoView({behavior:"smooth"});
+ setTimeout(()=>$("playerUID").focus(),400);
+}
+
+/* ============ PAYMENT ============ */
+window.choosePayment=function(method){
+ paymentMethod=method;
+ $("payBkash").classList.toggle("active",method==="bKash");
+ $("payNagad").classList.toggle("active",method==="Nagad");
+ updatePaymentInfo();
+};
+
+function updatePaymentInfo(){
+ const number=paymentMethod==="bKash"
+  ?settings.bkashNumber:settings.nagadNumber;
+
+ const el=$("paymentInfo");
+
+ if(number){
+  el.innerHTML=`পেমেন্ট নম্বর (${paymentMethod}): 
+   <b style="color:#ffc857;cursor:pointer" 
+    onclick="copyText('${escapeHTML(number)}')"
+    title="ক্লিক করে কপি করুন">${escapeHTML(number)} 📋</b>`;
+ }else{
+  el.textContent=`পেমেন্ট নম্বর (${paymentMethod}) এখনো যুক্ত করা হয়নি। নম্বর নিশ্চিত না হওয়া পর্যন্ত টাকা পাঠাবেন না।`;
+ }
+}
+
+window.copyText=async function(text){
+ try{
+  await navigator.clipboard.writeText(text);
+  alert("কপি হয়েছে: "+text);
+ }catch(e){
+  alert("কপি করা যায়নি। ম্যানুয়ালি লিখুন: "+text);
+ }
+};
+
+/* ============ FIREBASE ============ */
+function isConfigReady(){
+ return firebaseConfig.apiKey &&
+  firebaseConfig.apiKey!=="YOUR_API_KEY" &&
+  firebaseConfig.projectId &&
+  firebaseConfig.projectId!=="YOUR_PROJECT_ID" &&
+  firebaseConfig.appId &&
+  firebaseConfig.appId!=="YOUR_APP_ID";
+}
+
+async function loadSettings(){
+ try{
+  const snap=await getDoc(doc(db,"settings","store"));
+  if(snap.exists()){
+   settings={...settings,...snap.data()};
+  }
+ }catch(e){
+  console.warn("Settings load failed:",e);
+ }
+
+ if(settings.notice){
+  $("notice").style.display="block";
+  $("notice").textContent=settings.notice;
+ }
+
+ updatePaymentInfo();
+ updateSupport();
+
+ if(settings.maintenanceMode){
+  $("submitOrder").disabled=true;
+  $("submitOrder").textContent="দোকান সাময়িক বন্ধ";
+ }
+}
+
+async function loadPackages(){
+ try{
+  const snap=await getDocs(collection(db,"packages"));
+  if(snap.empty)return;
+
+  const list=snap.docs.map(d=>({id:d.id,...d.data()}))
+   .filter(p=>p.active!==false && p.enabled!==false)
+   .filter(p=>Number.isFinite(Number(p.price)) && Number(p.price)>=0);
+
+  if(list.length)renderPackages(list);
+ }catch(e){
+  console.warn("Packages load failed:",e);
+ }
+}
+
+async function startFirebase(){
+ if(!isConfigReady()){
+  console.warn("Firebase config incomplete.");
+  return;
+ }
+ try{
+  const app=initializeApp(firebaseConfig);
+  db=getFirestore(app);
+  fbReady=true;
+
+  await Promise.all([loadSettings(),loadPackages()]);
+ }catch(error){
+  console.error("Firebase init failed:",error);
+  fbReady=false;
+ }
+}
+
+/* ============ ORDER ID (secure + collision-safe) ============ */
+const ORDER_CHARS="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+function makeOrderCode(){
+ const bytes=crypto.getRandomValues(new Uint8Array(10));
+ let code="SD";
+ for(let i=0;i<10;i++){
+  code+=ORDER_CHARS[bytes[i]%ORDER_CHARS.length];
+ }
+ return code;
+}
+
+async function createUniqueOrder(order){
+ for(let attempt=0;attempt<5;attempt++){
+  const code=makeOrderCode();
+  const ref=doc(db,"orders",code);
+  const existing=await getDoc(ref);
+  if(existing.exists())continue;
+
+  order.orderCode=code;
+  await setDoc(ref,order);
+  return code;
+ }
+ throw new Error("Could not generate unique Order ID");
+}
+
+/* ============ SUBMIT ORDER ============ */
+window.placeOrder=async function(){
+
+ if(!fbReady||!db){
+  showResult("orderResult","অর্ডার সিস্টেম সাময়িকভাবে চালু নেই। পরে আবার চেষ্টা করুন।",true);
+  return;
+ }
+
+ if(settings.maintenanceMode){
+  showResult("orderResult","দোকান সাময়িক বন্ধ রয়েছে।",true);
+  return;
+ }
+
+ if(!selectedPackage){
+  showResult("orderResult","প্রথমে Diamond Package নির্বাচন করুন।",true);
+  return;
+ }
+
+ const uid=$("playerUID").value.trim();
+ const server=$("serverID").value.trim();
+ const phone=$("customerPhone").value.trim();
+ const trx=$("transactionID").value.trim();
+
+ if(!/^[0-9]{5,25}$/.test(uid)){
+  showResult("orderResult","সঠিক Player UID লিখুন (শুধু সংখ্যা)।",true);
+  return;
+ }
+ if(!/^[a-zA-Z0-9 _-]{1,20}$/.test(server)){
+  showResult("orderResult","সঠিক Server ID লিখুন।",true);
+  return;
+ }
+ if(!/^01[3-9][0-9]{8}$/.test(phone)){
+  showResult("orderResult","সঠিক ১১ সংখ্যার মোবাইল নম্বর লিখুন (01XXXXXXXXX)।",true);
+  return;
+ }
+ if(!/^[A-Za-z0-9]{8,20}$/.test(trx)){
+  showResult("orderResult","সঠিক Transaction ID লিখুন (৮-২০ অক্ষর/সংখ্যা)।",true);
+  return;
+ }
+
+ const paymentNumber=paymentMethod==="bKash"
+  ?settings.bkashNumber:settings.nagadNumber;
+
+ if(!paymentNumber){
+  showResult("orderResult","এই Payment Method এখনো চালু করা হয়নি। Admin-এর সঙ্গে যোগাযোগ করুন।",true);
+  return;
+ }
+
+ const button=$("submitOrder");
+ button.disabled=true;
+ button.textContent="অর্ডার জমা হচ্ছে...";
+
+ try{
+  const order={
+   playerUID:uid,
+   serverID:server,
+   customerPhone:phone,
+   packageId:String(selectedPackage.id),
+   packageName:String(selectedPackage.name),
+   diamonds:Number(selectedPackage.diamonds),
+   price:Number(selectedPackage.price),
+   paymentMethod:paymentMethod,
+   transactionID:trx,
+   status:"Pending",
+   createdAt:serverTimestamp(),
+   updatedAt:serverTimestamp()
+  };
+
+  const code=await createUniqueOrder(order);
+
+  showResult("orderResult",`
+   <h3>✅ অর্ডার সফল হয়েছে!</h3>
+   <p>আপনার Order ID:</p>
+   <h2>${escapeHTML(code)}</h2>
+   <p>এই ID দিয়ে অর্ডারের অবস্থা দেখতে পারবেন।</p>
+   <button onclick="copyText('${escapeHTML(code)}')"
+    style="padding:10px;border:0;border-radius:8px;background:#277a60;color:white;margin-top:6px">
+    📋 Order ID Copy
+   </button>
+  `);
+
+  $("trackCode").value=code;
+  $("playerUID").value="";
+  $("serverID").value="";
+  $("customerPhone").value="";
+  $("transactionID").value="";
+
+ }catch(error){
+  console.error(error);
+  showResult("orderResult","অর্ডার জমা হয়নি। আবার চেষ্টা করুন।",true);
+ }finally{
+  if(settings.maintenanceMode){
+   button.disabled=true;
+   button.textContent="দোকান সাময়িক বন্ধ";
+  }else{
+   button.disabled=false;
+   button.textContent="অর্ডার কনফার্ম করুন";
+  }
+ }
+};
+
+/* ============ TRACK ORDER ============ */
+window.trackOrder=async function(){
+ const code=$("trackCode").value.trim().toUpperCase();
+ const btn=$("trackBtn");
+
+ if(!fbReady||!db){
+  showResult("trackResult","সেবা সাময়িকভাবে পাওয়া যাচ্ছে না।",true);
+  return;
+ }
+
+ if(!/^SD[A-HJ-NP-Z2-9]{10}$/.test(code)){
+  showResult("trackResult","সঠিক Order ID লিখুন।",true);
+  return;
+ }
+
+ btn.disabled=true;
+ const oldText=btn.textContent;
+ btn.textContent="...";
+
+ try{
+  const snap=await getDoc(doc(db,"orders",code));
+
+  if(!snap.exists()){
+   showResult("trackResult","Order পাওয়া যায়নি।",true);
+   return;
+  }
+
+  const o=snap.data();
+
+  const labels={
+   Pending:"⏳ Pending - অপেক্ষমাণ",
+   Processing:"🔧 Processing - কাজ চলছে",
+   Completed:"✅ Completed - সম্পন্ন",
+   Rejected:"❌ Rejected - বাতিল"
+  };
+
+  showResult("trackResult",`
+   <h3>📦 Order Details</h3>
+   <p><b>Order ID:</b> ${escapeHTML(o.orderCode)}</p>
+   <p><b>Package:</b> ${escapeHTML(o.packageName)}</p>
+   <p><b>Diamonds:</b> ${Number(o.diamonds)||0}</p>
+   <p><b>Price:</b> ৳${Number(o.price)||0}</p>
+   <p><b>Payment:</b> ${escapeHTML(o.paymentMethod||"")}</p>
+   <p><b>Status:</b></p>
+   <span class="status">${escapeHTML(labels[o.status]||o.status)}</span>
+  `);
+
+ }catch(error){
+  console.error(error);
+  showResult("trackResult","Order দেখা যাচ্ছে না। পরে আবার চেষ্টা করুন।",true);
+ }finally{
+  btn.disabled=false;
+  btn.textContent=oldText;
+ }
+};
+
+/* ============ FIRST LOAD ============ */
+renderPackages(defaultPackages);
+updateSupport();
+startFirebase();
+
+</script>
+</body>
+</html>

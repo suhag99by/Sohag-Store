@@ -1,0 +1,439 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUHAG DIAMOND STORE | Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b16;color:#f5f3ff;font-family:Arial,sans-serif}
+header{padding:18px 16px;background:#151329;border-bottom:1px solid #30264c;display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:900;color:#d8b4fe;font-size:18px}
+main{max-width:1050px;margin:auto;padding:18px}
+.panel{background:#17152a;border:1px solid #30294a;border-radius:15px;padding:17px;margin:14px 0}
+h2{font-size:19px;margin:0 0 15px;color:#e9d5ff}
+h3{font-size:16px;margin:0 0 10px;color:#d8b4fe}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 12px;border-radius:9px;border:1px solid #40365c;background:#0e0d1b;color:white;font-size:14px}
+textarea{min-height:75px;resize:vertical}
+button{border:0;border-radius:9px;padding:11px 15px;font-weight:bold;cursor:pointer;background:#9333ea;color:white;margin:4px 3px 4px 0}
+button.secondary{background:#37304d}
+button.danger{background:#b42338}
+button.success{background:#16834d}
+button:disabled{opacity:.5}
+.small{font-size:12px;color:#aaa4bc}
+.hidden{display:none!important}
+.tabs{display:flex;gap:7px;overflow:auto;padding:5px 0 12px}
+.tabs button{white-space:nowrap;background:#29243d}
+.tabs button.active{background:#9333ea}
+.order,.package{padding:14px;margin:10px 0;background:#100f1e;border:1px solid #30294a;border-radius:12px;overflow-wrap:anywhere}
+.order p{margin:7px 0;font-size:13px;color:#d8d3e5}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;background:#45351b;color:#fcd34d;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.stat{background:#100f1e;border:1px solid #30294a;border-radius:12px;padding:15px}
+.stat strong{font-size:23px;color:#d8b4fe;display:block;margin-top:8px}
+.notice{padding:12px;border-radius:9px;background:#28213d;color:#e9d5ff;font-size:13px;margin:10px 0}
+#message{padding:10px;border-radius:8px;margin:10px 0;display:none;font-size:13px}
+#message.ok{display:block;background:#123b2b;color:#86efac}
+#message.err{display:block;background:#451d29;color:#fda4af}
+label{font-size:13px;color:#c4b5fd}
+footer{text-align:center;padding:25px;color:#777;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">💎 SUHAG ADMIN</div>
+  <button id="logoutBtn" class="danger hidden">Logout</button>
+</header>
+
+<main>
+  <div id="message"></div>
+
+  <section id="loginSection" class="panel">
+    <h2>🔐 Admin Login</h2>
+    <p class="small">শুধুমাত্র অনুমোদিত Admin প্রবেশ করতে পারবে।</p>
+    <label>Admin Email</label>
+    <input id="email" type="email" value="suhag99by@gmail.com" autocomplete="username">
+    <label>Password</label>
+    <input id="password" type="password" placeholder="তোমার Admin Password" autocomplete="current-password">
+    <button id="loginBtn" style="width:100%">Login to Dashboard</button>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="panel">
+      <h2>👋 Welcome, Admin</h2>
+      <div class="grid">
+        <div class="stat">Total Orders<strong id="totalOrders">0</strong></div>
+        <div class="stat">Pending Orders<strong id="pendingOrders">0</strong></div>
+        <div class="stat">Completed Orders<strong id="completedOrders">0</strong></div>
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <button class="active" data-tab="orders">📦 Orders</button>
+      <button data-tab="packages">💎 Packages</button>
+      <button data-tab="settings">⚙️ Store Settings</button>
+    </nav>
+
+    <section id="ordersTab" class="panel">
+      <h2>📦 Customer Orders</h2>
+      <button id="refreshOrders">↻ Refresh Orders</button>
+      <select id="orderFilter">
+        <option value="All">All Orders</option>
+        <option value="Pending">Pending</option>
+        <option value="Processing">Processing</option>
+        <option value="Completed">Completed</option>
+        <option value="Rejected">Rejected</option>
+      </select>
+      <div id="ordersList"><p class="small">Orders লোড হচ্ছে...</p></div>
+    </section>
+
+    <section id="packagesTab" class="panel hidden">
+      <h2>💎 Package Management</h2>
+      <form id="packageForm">
+        <input id="packageId" type="hidden">
+        <label>Package Name</label>
+        <input id="packageName" placeholder="যেমন: 115 Diamonds" required>
+        <label>Diamond Amount</label>
+        <input id="packageDiamonds" type="number" min="1" placeholder="115" required>
+        <label>Price (BDT)</label>
+        <input id="packagePrice" type="number" min="1" placeholder="90" required>
+        <label>Package Status</label>
+        <select id="packageActive">
+          <option value="true">Active</option>
+          <option value="false">Inactive</option>
+        </select>
+        <button type="submit" id="savePackage">Save Package</button>
+        <button type="button" class="secondary" id="clearPackage">Clear</button>
+      </form>
+      <hr style="border-color:#30294a">
+      <h3>Existing Packages</h3>
+      <div id="packagesList">Loading...</div>
+    </section>
+
+    <section id="settingsTab" class="panel hidden">
+      <h2>⚙️ Store Settings</h2>
+      <form id="settingsForm">
+        <label>bKash Number</label>
+        <input id="bkashNumber" placeholder="01XXXXXXXXX">
+        <label>Nagad Number</label>
+        <input id="nagadNumber" placeholder="01XXXXXXXXX">
+        <label>WhatsApp / Support Number</label>
+        <input id="supportNumber" placeholder="8801XXXXXXXXX">
+        <label>Messenger Link</label>
+        <input id="messengerLink" type="url" placeholder="https://m.me/yourpage">
+        <label>Store Notice</label>
+        <textarea id="storeNotice" placeholder="Customer-দের জন্য নোটিশ লিখুন"></textarea>
+        <label>Maintenance Mode</label>
+        <select id="maintenanceMode">
+          <option value="false">OFF - Store Open</option>
+          <option value="true">ON - Store Maintenance</option>
+        </select>
+        <button type="submit">Save Store Settings</button>
+      </form>
+    </section>
+  </section>
+</main>
+
+<footer>SUHAG DIAMOND STORE • Admin Dashboard</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+  getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+  getFirestore, collection, getDocs, doc, getDoc,
+  setDoc, updateDoc, deleteDoc
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBxoFJpYhSMlKHtm5nOVcNb5-gnQdFBaHc",
+  authDomain: "suhag-store.firebaseapp.com",
+  projectId: "suhag-store",
+  storageBucket: "suhag-store.firebasestorage.app",
+  messagingSenderId: "101953108593",
+  appId: "1:101953108593:web:237e9a85e106c6e0d979d0",
+  measurementId: "G-F9KCD2R3TW"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+let currentOrders = [];
+let currentPackages = [];
+
+function showMessage(message, type="ok") {
+  const el = $("message");
+  el.textContent = message;
+  el.className = type;
+  el.style.display = "block";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[ch]));
+}
+function formatDate(value) {
+  try {
+    if (!value) return "সময় পাওয়া যায়নি";
+    const date = value.toDate ? value.toDate() : new Date(value);
+    return date.toLocaleString("bn-BD");
+  } catch { return "সময় পাওয়া যায়নি"; }
+}
+function setLoggedInView(user) {
+  $("loginSection").classList.toggle("hidden", !!user);
+  $("dashboard").classList.toggle("hidden", !user);
+  $("logoutBtn").classList.toggle("hidden", !user);
+}
+
+async function checkAdmin(user) {
+  const adminRef = doc(db, "admins", user.uid);
+  const adminSnap = await getDoc(adminRef);
+  return adminSnap.exists() && adminSnap.data().active === true;
+}
+
+onAuthStateChanged(auth, async user => {
+  if (!user) {
+    setLoggedInView(null);
+    return;
+  }
+  try {
+    const allowed = await checkAdmin(user);
+    if (!allowed) {
+      await signOut(auth);
+      showMessage("এই অ্যাকাউন্ট Admin হিসেবে অনুমোদিত নয়। Firestore admins collection-এ UID যোগ করো।","err");
+      return;
+    }
+    setLoggedInView(user);
+    await loadAll();
+  } catch (error) {
+    await signOut(auth);
+    showMessage("Admin যাচাই করা যায়নি: " + error.message,"err");
+  }
+});
+
+$("loginBtn").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  if (!email || !password) return showMessage("Email এবং Password লিখুন।","err");
+  $("loginBtn").disabled = true;
+  try {
+    await signInWithEmailAndPassword(auth,email,password);
+    $("password").value = "";
+  } catch (error) {
+    showMessage("Login হয়নি: " + error.message,"err");
+  } finally {
+    $("loginBtn").disabled = false;
+  }
+});
+
+$("logoutBtn").addEventListener("click", async () => {
+  await signOut(auth);
+  showMessage("Logout সফল হয়েছে।");
+});
+
+async function loadAll() {
+  await Promise.all([loadOrders(),loadPackages(),loadSettings()]);
+}
+
+async function loadOrders() {
+  $("ordersList").textContent = "Orders লোড হচ্ছে...";
+  try {
+    const snap = await getDocs(collection(db,"orders"));
+    currentOrders = snap.docs.map(d => ({id:d.id,...d.data()}));
+    currentOrders.sort((a,b) => {
+      const ta = a.createdAt?.toMillis?.() || 0;
+      const tb = b.createdAt?.toMillis?.() || 0;
+      return tb-ta;
+    });
+    $("totalOrders").textContent = currentOrders.length;
+    $("pendingOrders").textContent = currentOrders.filter(o=>o.status==="Pending").length;
+    $("completedOrders").textContent = currentOrders.filter(o=>o.status==="Completed").length;
+    renderOrders();
+  } catch(error) {
+    $("ordersList").textContent = "Orders লোড হয়নি: " + error.message;
+  }
+}
+
+function renderOrders() {
+  const filter = $("orderFilter").value;
+  const list = currentOrders.filter(o=>filter==="All" || o.status===filter);
+  if (!list.length) {
+    $("ordersList").innerHTML = '<p class="small">কোনো Order পাওয়া যায়নি।</p>';
+    return;
+  }
+  $("ordersList").innerHTML = list.map(o => `
+    <article class="order">
+      <h3>${escapeHTML(o.packageName || "Package")}</h3>
+      <p><b>Order ID:</b> ${escapeHTML(o.orderCode || o.id)}</p>
+      <p><b>Player UID:</b> ${escapeHTML(o.playerUID)}</p>
+      <p><b>Server ID:</b> ${escapeHTML(o.serverID)}</p>
+      <p><b>Customer Phone:</b> ${escapeHTML(o.customerPhone)}</p>
+      <p><b>Diamonds:</b> ${escapeHTML(o.diamonds)}</p>
+      <p><b>Price:</b> ৳${escapeHTML(o.price)}</p>
+      <p><b>Payment:</b> ${escapeHTML(o.paymentMethod)}</p>
+      <p><b>Transaction ID:</b> ${escapeHTML(o.transactionID)}</p>
+      <p><b>Created:</b> ${escapeHTML(formatDate(o.createdAt))}</p>
+      <p><b>Status:</b> <span class="status">${escapeHTML(o.status || "Pending")}</span></p>
+      <label>Update Order Status</label>
+      <select id="status-${escapeHTML(o.id)}">
+        ${["Pending","Processing","Completed","Rejected"].map(s=>`
+          <option value="${s}" ${o.status===s?"selected":""}>${s}</option>
+        `).join("")}
+      </select>
+      <button class="success" data-update="${escapeHTML(o.id)}">Update Status</button>
+    </article>
+  `).join("");
+
+  document.querySelectorAll("[data-update]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const id = btn.dataset.update;
+      const status = $("status-"+id).value;
+      btn.disabled = true;
+      try {
+        await updateDoc(doc(db,"orders",id),{status});
+        showMessage("Order status আপডেট হয়েছে।");
+        await loadOrders();
+      } catch(error) {
+        showMessage("Status আপডেট হয়নি: "+error.message,"err");
+      } finally { btn.disabled = false; }
+    });
+  });
+}
+
+$("refreshOrders").addEventListener("click",loadOrders);
+$("orderFilter").addEventListener("change",renderOrders);
+
+async function loadPackages() {
+  $("packagesList").textContent = "Packages লোড হচ্ছে...";
+  try {
+    const snap = await getDocs(collection(db,"packages"));
+    currentPackages = snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderPackages();
+  } catch(error) {
+    $("packagesList").textContent = "Packages লোড হয়নি: "+error.message;
+  }
+}
+
+function renderPackages() {
+  if (!currentPackages.length) {
+    $("packagesList").innerHTML = '<p class="small">এখনো কোনো Package যোগ করা হয়নি।</p>';
+    return;
+  }
+  $("packagesList").innerHTML = currentPackages.map(p=>`
+    <div class="package">
+      <h3>${escapeHTML(p.name)}</h3>
+      <p class="small">${escapeHTML(p.diamonds)} Diamonds • ৳${escapeHTML(p.price)}</p>
+      <p class="small">Status: ${p.active===false || p.enabled===false?"Inactive":"Active"}</p>
+      <button data-edit="${escapeHTML(p.id)}">Edit</button>
+      <button class="danger" data-delete="${escapeHTML(p.id)}">Delete</button>
+    </div>
+  `).join("");
+
+  document.querySelectorAll("[data-edit]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const p=currentPackages.find(x=>x.id===btn.dataset.edit);
+      if(!p)return;
+      $("packageId").value=p.id;
+      $("packageName").value=p.name || "";
+      $("packageDiamonds").value=p.diamonds || "";
+      $("packagePrice").value=p.price || "";
+      $("packageActive").value=String(p.active!==false && p.enabled!==false);
+      $("savePackage").textContent="Update Package";
+      $("packageForm").scrollIntoView({behavior:"smooth"});
+    });
+  });
+
+  document.querySelectorAll("[data-delete]").forEach(btn=>{
+    btn.addEventListener("click",async()=>{
+      const id=btn.dataset.delete;
+      if(!confirm("এই Package Delete করতে চাও?"))return;
+      try {
+        await deleteDoc(doc(db,"packages",id));
+        showMessage("Package Delete হয়েছে।");
+        await loadPackages();
+      } catch(error) { showMessage("Delete হয়নি: "+error.message,"err"); }
+    });
+  });
+}
+
+$("packageForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const id=$("packageId").value.trim();
+  const data={
+    name:$("packageName").value.trim(),
+    diamonds:Number($("packageDiamonds").value),
+    price:Number($("packagePrice").value),
+    active:$("packageActive").value==="true"
+  };
+  if(!data.name || data.diamonds<1 || data.price<1)
+    return showMessage("Package-এর তথ্য সঠিকভাবে দিন।","err");
+  try {
+    const ref=id ? doc(db,"packages",id) : doc(collection(db,"packages"));
+    await setDoc(ref,data,{merge:true});
+    showMessage(id?"Package Update হয়েছে।":"নতুন Package যোগ হয়েছে।");
+    clearPackageForm();
+    await loadPackages();
+  } catch(error) { showMessage("Package Save হয়নি: "+error.message,"err"); }
+});
+
+function clearPackageForm() {
+  $("packageForm").reset();
+  $("packageId").value="";
+  $("savePackage").textContent="Save Package";
+}
+$("clearPackage").addEventListener("click",clearPackageForm);
+
+async function loadSettings() {
+  try {
+    const snap=await getDoc(doc(db,"settings","store"));
+    if(!snap.exists())return;
+    const s=snap.data();
+    $("bkashNumber").value=s.bkashNumber || "";
+    $("nagadNumber").value=s.nagadNumber || "";
+    $("supportNumber").value=s.supportNumber || s.whatsappNumber || "";
+    $("messengerLink").value=s.messengerLink || "";
+    $("storeNotice").value=s.notice || "";
+    $("maintenanceMode").value=String(s.maintenanceMode===true);
+  } catch(error) {
+    showMessage("Settings লোড হয়নি: "+error.message,"err");
+  }
+}
+
+$("settingsForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const data={
+    bkashNumber:$("bkashNumber").value.trim(),
+    nagadNumber:$("nagadNumber").value.trim(),
+    supportNumber:$("supportNumber").value.trim(),
+    whatsappNumber:$("supportNumber").value.trim(),
+    messengerLink:$("messengerLink").value.trim(),
+    notice:$("storeNotice").value.trim(),
+    maintenanceMode:$("maintenanceMode").value==="true"
+  };
+  if(data.messengerLink && !/^https:\/\/(m\.me|www\.facebook\.com|facebook\.com|www\.messenger\.com|messenger\.com)\//i.test(data.messengerLink)) {
+    return showMessage("Messenger Link অবশ্যই সঠিক HTTPS Facebook/Messenger link হতে হবে।","err");
+  }
+  try {
+    await setDoc(doc(db,"settings","store"),data,{merge:true});
+    showMessage("Store Settings Save হয়েছে।");
+  } catch(error) { showMessage("Settings Save হয়নি: "+error.message,"err"); }
+});
+
+document.querySelectorAll("[data-tab]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll("[data-tab]").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    ["orders","packages","settings"].forEach(name=>{
+      $(name+"Tab").classList.toggle("hidden",name!==btn.dataset.tab);
+    });
+  });
+});
+</script>
+</body>
+</html>

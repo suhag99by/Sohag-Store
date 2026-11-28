@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -26,13 +25,12 @@ button:disabled{opacity:.5}
 .tabs{display:flex;gap:7px;overflow:auto;padding:5px 0 12px}
 .tabs button{white-space:nowrap;background:#29243d}
 .tabs button.active{background:#9333ea}
-.order,.package{padding:14px;margin:10px 0;background:#100f1e;border:1px solid #30294a;border-radius:12px;overflow-wrap:anywhere}
+.order,.package,.cat-item,.slide-item{padding:14px;margin:10px 0;background:#100f1e;border:1px solid #30294a;border-radius:12px;overflow-wrap:anywhere}
 .order p{margin:7px 0;font-size:13px;color:#d8d3e5}
 .status{display:inline-block;padding:5px 9px;border-radius:20px;background:#45351b;color:#fcd34d;font-size:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .stat{background:#100f1e;border:1px solid #30294a;border-radius:12px;padding:15px}
 .stat strong{font-size:23px;color:#d8b4fe;display:block;margin-top:8px}
-.notice{padding:12px;border-radius:9px;background:#28213d;color:#e9d5ff;font-size:13px;margin:10px 0}
 #message{padding:10px;border-radius:8px;margin:10px 0;display:none;font-size:13px}
 #message.ok{display:block;background:#123b2b;color:#86efac}
 #message.err{display:block;background:#451d29;color:#fda4af}
@@ -50,6 +48,7 @@ footer{text-align:center;padding:25px;color:#777;font-size:12px}
 <main>
   <div id="message"></div>
 
+  <!-- LOGIN SECTION -->
   <section id="loginSection" class="panel">
     <h2>🔐 Admin Login</h2>
     <p class="small">শুধুমাত্র অনুমোদিত Admin প্রবেশ করতে পারবে।</p>
@@ -60,6 +59,7 @@ footer{text-align:center;padding:25px;color:#777;font-size:12px}
     <button id="loginBtn" style="width:100%">Login to Dashboard</button>
   </section>
 
+  <!-- DASHBOARD SECTION -->
   <section id="dashboard" class="hidden">
     <div class="panel">
       <h2>👋 Welcome, Admin</h2>
@@ -72,10 +72,13 @@ footer{text-align:center;padding:25px;color:#777;font-size:12px}
 
     <nav class="tabs">
       <button class="active" data-tab="orders">📦 Orders</button>
+      <button data-tab="categories">📁 Categories</button>
       <button data-tab="packages">💎 Packages</button>
-      <button data-tab="settings">⚙️ Store Settings</button>
+      <button data-tab="sliders">Slider</button>
+      <button data-tab="settings">⚙️ Settings</button>
     </nav>
 
+    <!-- ORDERS TAB -->
     <section id="ordersTab" class="panel">
       <h2>📦 Customer Orders</h2>
       <button id="refreshOrders">↻ Refresh Orders</button>
@@ -89,14 +92,32 @@ footer{text-align:center;padding:25px;color:#777;font-size:12px}
       <div id="ordersList"><p class="small">Orders লোড হচ্ছে...</p></div>
     </section>
 
+    <!-- CATEGORIES TAB -->
+    <section id="categoriesTab" class="panel hidden">
+      <h2>📁 Category Management</h2>
+      <form id="categoryForm">
+        <input id="categoryId" type="hidden">
+        <label>Category Name</label>
+        <input id="categoryName" placeholder="যেমন: Diamonds, Weekly Pass" required>
+        <button type="submit" id="saveCategory">Save Category</button>
+        <button type="button" class="secondary" id="clearCategory">Clear</button>
+      </form>
+      <hr style="border-color:#30294a">
+      <h3>Existing Categories</h3>
+      <div id="categoriesList">Loading...</div>
+    </section>
+
+    <!-- PACKAGES TAB -->
     <section id="packagesTab" class="panel hidden">
       <h2>💎 Package Management</h2>
       <form id="packageForm">
         <input id="packageId" type="hidden">
+        <label>Select Category</label>
+        <select id="packageCategory" required></select>
         <label>Package Name</label>
         <input id="packageName" placeholder="যেমন: 115 Diamonds" required>
         <label>Diamond Amount</label>
-        <input id="packageDiamonds" type="number" min="1" placeholder="115" required>
+        <input id="packageDiamonds" type="number" min="0" placeholder="115" required>
         <label>Price (BDT)</label>
         <input id="packagePrice" type="number" min="1" placeholder="90" required>
         <label>Package Status</label>
@@ -112,6 +133,34 @@ footer{text-align:center;padding:25px;color:#777;font-size:12px}
       <div id="packagesList">Loading...</div>
     </section>
 
+    <!-- SLIDERS TAB (NEW) -->
+    <section id="slidersTab" class="panel hidden">
+      <h2>🖼️ Slider Management</h2>
+      <form id="sliderForm">
+        <input id="sliderId" type="hidden">
+        <label>Slide Title (e.g. Free Fire Top Up)</label>
+        <input id="sliderTitle" placeholder="Title" required>
+        
+        <label>Slide Subtitle (e.g. Fast Delivery)</label>
+        <input id="sliderSubtitle" placeholder="Subtitle">
+        
+        <label>Background Image URL (Optional)</label>
+        <label>Redirect Link (ক্লিক করলে যে লিংকে যাবে)</label>
+<input id="sliderLink" type="url" placeholder="https://youtube.com/... অথবা ছবির লিংক">
+        <input id="sliderImage" type="url" placeholder="https://example.com/image.jpg">
+        
+        <label>Background Color (If no image)</label>
+        <input id="sliderColor" type="color" value="#e2d9f3">
+        
+        <button type="submit" id="saveSlider">Save Slide</button>
+        <button type="button" class="secondary" id="clearSlider">Clear</button>
+      </form>
+      <hr style="border-color:#30294a">
+      <h3>Existing Slides</h3>
+      <div id="slidersList">Loading...</div>
+    </section>
+
+    <!-- SETTINGS TAB -->
     <section id="settingsTab" class="panel hidden">
       <h2>⚙️ Store Settings</h2>
       <form id="settingsForm">
@@ -123,14 +172,18 @@ footer{text-align:center;padding:25px;color:#777;font-size:12px}
         <input id="supportNumber" placeholder="8801XXXXXXXXX">
         <label>Messenger Link</label>
         <input id="messengerLink" type="url" placeholder="https://m.me/yourpage">
+        <label>Telegram Link</label>
+        <input id="telegramLink" type="url" placeholder="https://t.me/yourusername">
+        <label>Logo URL</label>
+        <input id="logoUrl" type="url" placeholder="https://example.com/logo.png">
         <label>Store Notice</label>
-        <textarea id="storeNotice" placeholder="Customer-দের জন্য নোটিশ লিখুন"></textarea>
+        <textarea id="storeNotice" placeholder="Customer-দের জন্য নোটিশ"></textarea>
         <label>Maintenance Mode</label>
         <select id="maintenanceMode">
           <option value="false">OFF - Store Open</option>
           <option value="true">ON - Store Maintenance</option>
         </select>
-        <button type="submit">Save Store Settings</button>
+        <button type="submit">Save Settings</button>
       </form>
     </section>
   </section>
@@ -139,14 +192,9 @@ footer{text-align:center;padding:25px;color:#777;font-size:12px}
 <footer>SUHAG DIAMOND STORE • Admin Dashboard</footer>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {
-  getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import {
-  getFirestore, collection, getDocs, doc, getDoc,
-  setDoc, updateDoc, deleteDoc
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getFirestore, collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBxoFJpYhSMlKHtm5nOVcNb5-gnQdFBaHc",
@@ -161,35 +209,16 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-
 const $ = id => document.getElementById(id);
-let currentOrders = [];
-let currentPackages = [];
+
+let currentOrders = [], currentPackages = [], currentCategories = [], currentSliders = [];
 
 function showMessage(message, type="ok") {
-  const el = $("message");
-  el.textContent = message;
-  el.className = type;
-  el.style.display = "block";
-  window.scrollTo({top:0,behavior:"smooth"});
+  const el = $("message"); el.textContent = message; el.className = type; el.style.display = "block"; window.scrollTo({top:0,behavior:"smooth"});
 }
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, ch => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[ch]));
-}
-function formatDate(value) {
-  try {
-    if (!value) return "সময় পাওয়া যায়নি";
-    const date = value.toDate ? value.toDate() : new Date(value);
-    return date.toLocaleString("bn-BD");
-  } catch { return "সময় পাওয়া যায়নি"; }
-}
-function setLoggedInView(user) {
-  $("loginSection").classList.toggle("hidden", !!user);
-  $("dashboard").classList.toggle("hidden", !user);
-  $("logoutBtn").classList.toggle("hidden", !user);
-}
+function escapeHTML(value) { return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
+function formatDate(value) { try { if (!value) return "N/A"; return value.toDate ? value.toDate().toLocaleString("bn-BD") : new Date(value).toLocaleString("bn-BD"); } catch { return "N/A"; } }
+function setLoggedInView(user) { $("loginSection").classList.toggle("hidden", !!user); $("dashboard").classList.toggle("hidden", !user); $("logoutBtn").classList.toggle("hidden", !user); }
 
 async function checkAdmin(user) {
   const adminRef = doc(db, "admins", user.uid);
@@ -198,166 +227,225 @@ async function checkAdmin(user) {
 }
 
 onAuthStateChanged(auth, async user => {
-  if (!user) {
-    setLoggedInView(null);
-    return;
-  }
+  if (!user) { setLoggedInView(null); return; }
   try {
     const allowed = await checkAdmin(user);
-    if (!allowed) {
-      await signOut(auth);
-      showMessage("এই অ্যাকাউন্ট Admin হিসেবে অনুমোদিত নয়। Firestore admins collection-এ UID যোগ করো।","err");
-      return;
-    }
+    if (!allowed) { await signOut(auth); showMessage("Admin অনুমোদিত নয়।","err"); return; }
     setLoggedInView(user);
     await loadAll();
-  } catch (error) {
-    await signOut(auth);
-    showMessage("Admin যাচাই করা যায়নি: " + error.message,"err");
-  }
+  } catch (error) { await signOut(auth); showMessage("Admin যাচাই করা যায়নি।","err"); }
 });
 
 $("loginBtn").addEventListener("click", async () => {
-  const email = $("email").value.trim();
-  const password = $("password").value;
-  if (!email || !password) return showMessage("Email এবং Password লিখুন।","err");
+  const email = $("email").value.trim(), password = $("password").value;
+  if (!email || !password) return showMessage("Email ও Password দিন।","err");
   $("loginBtn").disabled = true;
-  try {
-    await signInWithEmailAndPassword(auth,email,password);
-    $("password").value = "";
-  } catch (error) {
-    showMessage("Login হয়নি: " + error.message,"err");
-  } finally {
-    $("loginBtn").disabled = false;
-  }
+  try { await signInWithEmailAndPassword(auth,email,password); $("password").value = ""; }
+  catch (error) { showMessage("Login হয়নি: " + error.message,"err"); }
+  finally { $("loginBtn").disabled = false; }
 });
+$("logoutBtn").addEventListener("click", async () => { await signOut(auth); showMessage("Logout সফল।"); });
 
-$("logoutBtn").addEventListener("click", async () => {
-  await signOut(auth);
-  showMessage("Logout সফল হয়েছে।");
-});
+async function loadAll() { await Promise.all([loadOrders(),loadCategories(),loadSliders(),loadSettings()]); }
 
-async function loadAll() {
-  await Promise.all([loadOrders(),loadPackages(),loadSettings()]);
-}
-
+/* ORDERS */
 async function loadOrders() {
   $("ordersList").textContent = "Orders লোড হচ্ছে...";
   try {
     const snap = await getDocs(collection(db,"orders"));
     currentOrders = snap.docs.map(d => ({id:d.id,...d.data()}));
-    currentOrders.sort((a,b) => {
-      const ta = a.createdAt?.toMillis?.() || 0;
-      const tb = b.createdAt?.toMillis?.() || 0;
-      return tb-ta;
-    });
+    currentOrders.sort((a,b) => (b.createdAt?.toMillis?.()||0) - (a.createdAt?.toMillis?.()||0));
     $("totalOrders").textContent = currentOrders.length;
     $("pendingOrders").textContent = currentOrders.filter(o=>o.status==="Pending").length;
     $("completedOrders").textContent = currentOrders.filter(o=>o.status==="Completed").length;
     renderOrders();
-  } catch(error) {
-    $("ordersList").textContent = "Orders লোড হয়নি: " + error.message;
-  }
+  } catch(error) { $("ordersList").textContent = "Orders লোড হয়নি: " + error.message; }
 }
 
 function renderOrders() {
   const filter = $("orderFilter").value;
   const list = currentOrders.filter(o=>filter==="All" || o.status===filter);
-  if (!list.length) {
-    $("ordersList").innerHTML = '<p class="small">কোনো Order পাওয়া যায়নি।</p>';
-    return;
-  }
+  if (!list.length) { $("ordersList").innerHTML = '<p class="small">কোনো Order পাওয়া যায়নি।</p>'; return; }
   $("ordersList").innerHTML = list.map(o => `
     <article class="order">
       <h3>${escapeHTML(o.packageName || "Package")}</h3>
-      <p><b>Order ID:</b> ${escapeHTML(o.orderCode || o.id)}</p>
-      <p><b>Player UID:</b> ${escapeHTML(o.playerUID)}</p>
-      <p><b>Server ID:</b> ${escapeHTML(o.serverID)}</p>
-      <p><b>Customer Phone:</b> ${escapeHTML(o.customerPhone)}</p>
-      <p><b>Diamonds:</b> ${escapeHTML(o.diamonds)}</p>
-      <p><b>Price:</b> ৳${escapeHTML(o.price)}</p>
-      <p><b>Payment:</b> ${escapeHTML(o.paymentMethod)}</p>
-      <p><b>Transaction ID:</b> ${escapeHTML(o.transactionID)}</p>
-      <p><b>Created:</b> ${escapeHTML(formatDate(o.createdAt))}</p>
+      <p><b>ID:</b> ${escapeHTML(o.orderCode || o.id)} | <b>Email:</b> ${escapeHTML(o.customerEmail||'')}</p>
+      <p><b>UID:</b> ${escapeHTML(o.playerUID)} | <b>Server:</b> ${escapeHTML(o.serverID)}</p>
+      <p><b>Phone:</b> ${escapeHTML(o.customerPhone)} | <b>TrxID:</b> ${escapeHTML(o.transactionID)}</p>
+      <p><b>Price:</b> ৳${escapeHTML(o.price)} | <b>Payment:</b> ${escapeHTML(o.paymentMethod)}</p>
+      <p><b>Date:</b> ${escapeHTML(formatDate(o.createdAt))}</p>
       <p><b>Status:</b> <span class="status">${escapeHTML(o.status || "Pending")}</span></p>
       <label>Update Order Status</label>
-      <select id="status-${escapeHTML(o.id)}">
-        ${["Pending","Processing","Completed","Rejected"].map(s=>`
-          <option value="${s}" ${o.status===s?"selected":""}>${s}</option>
-        `).join("")}
-      </select>
+      <select id="status-${escapeHTML(o.id)}">${["Pending","Processing","Completed","Rejected"].map(s=>`<option value="${s}" ${o.status===s?"selected":""}>${s}</option>`).join("")}</select>
       <button class="success" data-update="${escapeHTML(o.id)}">Update Status</button>
     </article>
   `).join("");
 
   document.querySelectorAll("[data-update]").forEach(btn => {
     btn.addEventListener("click", async () => {
-      const id = btn.dataset.update;
-      const status = $("status-"+id).value;
+      const id = btn.dataset.update, status = $("status-"+id).value;
       btn.disabled = true;
+      try { await updateDoc(doc(db,"orders",id),{status, updatedAt:new Date()}); showMessage("Status আপডেট হয়েছে।"); await loadOrders(); }
+      catch(error) { showMessage("আপডেট হয়নি: "+error.message,"err"); }
+      finally { btn.disabled = false; }
+    });
+  });
+}
+$("refreshOrders").addEventListener("click",loadOrders);
+$("orderFilter").addEventListener("change",renderOrders);
+
+/* SLIDERS */
+async function loadSliders() {
+  $("slidersList").textContent = "Sliders লোড হচ্ছে...";
+  try {
+    const snap = await getDocs(collection(db,"sliders"));
+    currentSliders = snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderSliders();
+  } catch(error) { $("slidersList").textContent = "লোড হয়নি: "+error.message; }
+}
+
+function renderSliders() {
+  if (!currentSliders.length) { $("slidersList").innerHTML = '<p class="small">কোনো স্লাইড নেই।</p>'; return; }
+  $("slidersList").innerHTML = currentSliders.map(s=>`
+    <div class="slide-item">
+      <h3>${escapeHTML(s.title)}</h3>
+      <p class="small">${escapeHTML(s.subtitle||'')}</p>
+      <p class="small">Color: ${escapeHTML(s.bgColor||'')} | Image: ${s.bgImage ? 'Yes' : 'No'}</p>
+      <button data-sedit="${escapeHTML(s.id)}">Edit</button>
+      <button class="danger" data-sdel="${escapeHTML(s.id)}">Delete</button>
+    </div>
+  `).join("");
+
+  document.querySelectorAll("[data-sedit]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const s = currentSliders.find(x=>x.id===btn.dataset.sedit);
+      $("sliderId").value=s.id; $("sliderTitle").value=s.title || ""; $("sliderSubtitle").value=s.subtitle || "";
+      $("sliderImage").value=s.bgImage || ""; $("sliderColor").value=s.bgColor || "#e2d9f3";
+      $("saveSlider").textContent="Update Slide"; $("sliderForm").scrollIntoView({behavior:"smooth"});
+    });
+  });
+
+  document.querySelectorAll("[data-sdel]").forEach(btn=>{
+    btn.addEventListener("click",async()=>{
+      if(!confirm("স্লাইড ডিলিট করতে চান?")) return;
       try {
-        await updateDoc(doc(db,"orders",id),{status});
-        showMessage("Order status আপডেট হয়েছে।");
-        await loadOrders();
-      } catch(error) {
-        showMessage("Status আপডেট হয়নি: "+error.message,"err");
-      } finally { btn.disabled = false; }
+        await deleteDoc(doc(db,"sliders",btn.dataset.sdel));
+        showMessage("স্লাইড ডিলিট হয়েছে।"); await loadSliders();
+      } catch(e) { showMessage("ডিলিট হয়নি: "+e.message,"err"); }
     });
   });
 }
 
-$("refreshOrders").addEventListener("click",loadOrders);
-$("orderFilter").addEventListener("change",renderOrders);
+$("sliderForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const id = $("sliderId").value.trim();
+  const data = {
+    title: $("sliderTitle").value.trim(),
+    subtitle: $("sliderSubtitle").value.trim(),
+    bgImage: $("sliderImage").value.trim(),
+    bgColor: $("sliderColor").value
+  };
+  if(!data.title) return;
+  try {
+    const ref = id ? doc(db,"sliders",id) : doc(collection(db,"sliders"));
+    await setDoc(ref,data,{merge:true});
+    showMessage("স্লাইড সেভ হয়েছে।"); clearSliderForm(); await loadSliders();
+  } catch(e) { showMessage("সেভ হয়নি: "+e.message,"err"); }
+});
+function clearSliderForm(){ $("sliderForm").reset(); $("sliderId").value=""; $("saveSlider").textContent="Save Slide"; }
+$("clearSlider").addEventListener("click",clearSliderForm);
 
+/* CATEGORIES */
+async function loadCategories() {
+  $("categoriesList").textContent = "Categories লোড হচ্ছে...";
+  try {
+    const snap = await getDocs(collection(db,"categories"));
+    currentCategories = snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderCategories();
+    $("packageCategory").innerHTML = currentCategories.map(c=>`<option value="${escapeHTML(c.id)}">${escapeHTML(c.name)}</option>`).join("");
+    await loadPackages();
+  } catch(error) { $("categoriesList").textContent = "লোড হয়নি: "+error.message; }
+}
+
+function renderCategories() {
+  if (!currentCategories.length) { $("categoriesList").innerHTML = '<p class="small">কোনো ক্যাটাগরি নেই।</p>'; return; }
+  $("categoriesList").innerHTML = currentCategories.map(c=>`
+    <div class="cat-item">
+      <h3>${escapeHTML(c.name)}</h3>
+      <button data-cedit="${escapeHTML(c.id)}">Edit</button>
+      <button class="danger" data-cdel="${escapeHTML(c.id)}">Delete</button>
+    </div>
+  `).join("");
+
+  document.querySelectorAll("[data-cedit]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const c = currentCategories.find(x=>x.id===btn.dataset.cedit);
+      $("categoryId").value=c.id; $("categoryName").value=c.name; $("saveCategory").textContent="Update Category";
+    });
+  });
+
+  document.querySelectorAll("[data-cdel]").forEach(btn=>{
+    btn.addEventListener("click",async()=>{
+      if(!confirm("ক্যাটাগরি ডিলিট করলে এর ভেতরের প্যাকেজগুলোও ডিলিট হয়ে যাবে! নিশ্চিত?")) return;
+      try { await deleteDoc(doc(db,"categories",btn.dataset.cdel)); showMessage("ডিলিট হয়েছে।"); await loadCategories(); }
+      catch(e) { showMessage("ডিলিট হয়নি: "+e.message,"err"); }
+    });
+  });
+}
+
+$("categoryForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const id = $("categoryId").value.trim(), name = $("categoryName").value.trim();
+  if(!name) return;
+  try {
+    const ref = id ? doc(db,"categories",id) : doc(collection(db,"categories"));
+    await setDoc(ref,{name},{merge:true});
+    showMessage("ক্যাটাগরি সেভ হয়েছে।"); clearCategoryForm(); await loadCategories();
+  } catch(e) { showMessage("সেভ হয়নি: "+e.message,"err"); }
+});
+function clearCategoryForm(){ $("categoryForm").reset(); $("categoryId").value=""; $("saveCategory").textContent="Save Category"; }
+$("clearCategory").addEventListener("click",clearCategoryForm);
+
+/* PACKAGES */
 async function loadPackages() {
   $("packagesList").textContent = "Packages লোড হচ্ছে...";
   try {
     const snap = await getDocs(collection(db,"packages"));
     currentPackages = snap.docs.map(d=>({id:d.id,...d.data()}));
     renderPackages();
-  } catch(error) {
-    $("packagesList").textContent = "Packages লোড হয়নি: "+error.message;
-  }
+  } catch(error) { $("packagesList").textContent = "লোড হয়নি: "+error.message; }
 }
 
 function renderPackages() {
-  if (!currentPackages.length) {
-    $("packagesList").innerHTML = '<p class="small">এখনো কোনো Package যোগ করা হয়নি।</p>';
-    return;
-  }
-  $("packagesList").innerHTML = currentPackages.map(p=>`
+  if (!currentPackages.length) { $("packagesList").innerHTML = '<p class="small">কোনো প্যাকেজ নেই।</p>'; return; }
+  $("packagesList").innerHTML = currentPackages.map(p=>{
+    const cat = currentCategories.find(c=>c.id===p.categoryId);
+    return `
     <div class="package">
       <h3>${escapeHTML(p.name)}</h3>
+      <p class="small">Category: <b>${cat ? escapeHTML(cat.name) : "Unknown"}</b></p>
       <p class="small">${escapeHTML(p.diamonds)} Diamonds • ৳${escapeHTML(p.price)}</p>
-      <p class="small">Status: ${p.active===false || p.enabled===false?"Inactive":"Active"}</p>
+      <p class="small">Status: ${p.active===false?"Inactive":"Active"}</p>
       <button data-edit="${escapeHTML(p.id)}">Edit</button>
       <button class="danger" data-delete="${escapeHTML(p.id)}">Delete</button>
     </div>
-  `).join("");
+  `}).join("");
 
   document.querySelectorAll("[data-edit]").forEach(btn=>{
     btn.addEventListener("click",()=>{
       const p=currentPackages.find(x=>x.id===btn.dataset.edit);
       if(!p)return;
-      $("packageId").value=p.id;
-      $("packageName").value=p.name || "";
-      $("packageDiamonds").value=p.diamonds || "";
-      $("packagePrice").value=p.price || "";
-      $("packageActive").value=String(p.active!==false && p.enabled!==false);
-      $("savePackage").textContent="Update Package";
-      $("packageForm").scrollIntoView({behavior:"smooth"});
+      $("packageId").value=p.id; $("packageCategory").value=p.categoryId || ""; $("packageName").value=p.name || "";
+      $("packageDiamonds").value=p.diamonds || 0; $("packagePrice").value=p.price || 0; $("packageActive").value=String(p.active!==false);
+      $("savePackage").textContent="Update Package"; $("packageForm").scrollIntoView({behavior:"smooth"});
     });
   });
 
   document.querySelectorAll("[data-delete]").forEach(btn=>{
     btn.addEventListener("click",async()=>{
-      const id=btn.dataset.delete;
-      if(!confirm("এই Package Delete করতে চাও?"))return;
-      try {
-        await deleteDoc(doc(db,"packages",id));
-        showMessage("Package Delete হয়েছে।");
-        await loadPackages();
-      } catch(error) { showMessage("Delete হয়নি: "+error.message,"err"); }
+      if(!confirm("প্যাকেজ ডিলিট করতে চান?"))return;
+      try { await deleteDoc(doc(db,"packages",btn.dataset.delete)); showMessage("ডিলিট হয়েছে।"); await loadPackages(); }
+      catch(error) { showMessage("ডিলিট হয়নি: "+error.message,"err"); }
     });
   });
 }
@@ -365,73 +453,42 @@ function renderPackages() {
 $("packageForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const id=$("packageId").value.trim();
-  const data={
-    name:$("packageName").value.trim(),
-    diamonds:Number($("packageDiamonds").value),
-    price:Number($("packagePrice").value),
-    active:$("packageActive").value==="true"
-  };
-  if(!data.name || data.diamonds<1 || data.price<1)
-    return showMessage("Package-এর তথ্য সঠিকভাবে দিন।","err");
+  const data={ categoryId:$("packageCategory").value, name:$("packageName").value.trim(), diamonds:Number($("packageDiamonds").value), price:Number($("packagePrice").value), active:$("packageActive").value==="true" };
+  if(!data.name || data.price<1 || !data.categoryId) return showMessage("সব তথ্য দিন।","err");
   try {
     const ref=id ? doc(db,"packages",id) : doc(collection(db,"packages"));
     await setDoc(ref,data,{merge:true});
-    showMessage(id?"Package Update হয়েছে।":"নতুন Package যোগ হয়েছে।");
-    clearPackageForm();
-    await loadPackages();
-  } catch(error) { showMessage("Package Save হয়নি: "+error.message,"err"); }
+    showMessage(id?"আপডেট হয়েছে।":"যোগ হয়েছে।"); clearPackageForm(); await loadPackages();
+  } catch(error) { showMessage("সেভ হয়নি: "+error.message,"err"); }
 });
-
-function clearPackageForm() {
-  $("packageForm").reset();
-  $("packageId").value="";
-  $("savePackage").textContent="Save Package";
-}
+function clearPackageForm(){ $("packageForm").reset(); $("packageId").value=""; $("savePackage").textContent="Save Package"; }
 $("clearPackage").addEventListener("click",clearPackageForm);
 
+/* SETTINGS */
 async function loadSettings() {
   try {
     const snap=await getDoc(doc(db,"settings","store"));
     if(!snap.exists())return;
     const s=snap.data();
-    $("bkashNumber").value=s.bkashNumber || "";
-    $("nagadNumber").value=s.nagadNumber || "";
-    $("supportNumber").value=s.supportNumber || s.whatsappNumber || "";
-    $("messengerLink").value=s.messengerLink || "";
-    $("storeNotice").value=s.notice || "";
-    $("maintenanceMode").value=String(s.maintenanceMode===true);
-  } catch(error) {
-    showMessage("Settings লোড হয়নি: "+error.message,"err");
-  }
+    $("bkashNumber").value=s.bkashNumber || ""; $("nagadNumber").value=s.nagadNumber || "";
+    $("supportNumber").value=s.supportNumber || ""; $("messengerLink").value=s.messengerLink || "";
+    $("telegramLink").value=s.telegramLink || ""; $("logoUrl").value=s.logoUrl || "";
+    $("storeNotice").value=s.notice || ""; $("maintenanceMode").value=String(s.maintenanceMode===true);
+  } catch(error) { showMessage("Settings লোড হয়নি।","err"); }
 }
 
 $("settingsForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  const data={
-    bkashNumber:$("bkashNumber").value.trim(),
-    nagadNumber:$("nagadNumber").value.trim(),
-    supportNumber:$("supportNumber").value.trim(),
-    whatsappNumber:$("supportNumber").value.trim(),
-    messengerLink:$("messengerLink").value.trim(),
-    notice:$("storeNotice").value.trim(),
-    maintenanceMode:$("maintenanceMode").value==="true"
-  };
-  if(data.messengerLink && !/^https:\/\/(m\.me|www\.facebook\.com|facebook\.com|www\.messenger\.com|messenger\.com)\//i.test(data.messengerLink)) {
-    return showMessage("Messenger Link অবশ্যই সঠিক HTTPS Facebook/Messenger link হতে হবে।","err");
-  }
-  try {
-    await setDoc(doc(db,"settings","store"),data,{merge:true});
-    showMessage("Store Settings Save হয়েছে।");
-  } catch(error) { showMessage("Settings Save হয়নি: "+error.message,"err"); }
+  const data={ bkashNumber:$("bkashNumber").value.trim(), nagadNumber:$("nagadNumber").value.trim(), supportNumber:$("supportNumber").value.trim(), messengerLink:$("messengerLink").value.trim(), telegramLink:$("telegramLink").value.trim(), logoUrl:$("logoUrl").value.trim(), notice:$("storeNotice").value.trim(), maintenanceMode:$("maintenanceMode").value==="true" };
+  try { await setDoc(doc(db,"settings","store"),data,{merge:true}); showMessage("Settings সেভ হয়েছে।"); }
+  catch(error) { showMessage("সেভ হয়নি: "+error.message,"err"); }
 });
 
 document.querySelectorAll("[data-tab]").forEach(btn=>{
   btn.addEventListener("click",()=>{
     document.querySelectorAll("[data-tab]").forEach(b=>b.classList.remove("active"));
     btn.classList.add("active");
-    ["orders","packages","settings"].forEach(name=>{
-      $(name+"Tab").classList.toggle("hidden",name!==btn.dataset.tab);
-    });
+    ["orders","categories","packages","sliders","settings"].forEach(name=>{ $(name+"Tab").classList.toggle("hidden",name!==btn.dataset.tab); });
   });
 });
 </script>

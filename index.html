@@ -1,501 +1,768 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#ffffff">
-<title>XRS DIAMOND BAZAR</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FF Diamond Topup</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Hind Siliguri', sans-serif; background: #f4f6f9; color: #333; }
+    #root { min-height: 100vh; padding-bottom: 80px; }
+    input, button, select, textarea { font-family: inherit; }
+    
+    :root {
+      --primary: #ff4757;
+      --primary-gradient: linear-gradient(135deg, #ff4757 0%, #ff6b81 100%);
+      --dark: #222f3e;
+      --light-bg: #f4f6f9;
+      --card-bg: #ffffff;
+      --text-gray: #8395a7;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 15px rgba(0,0,0,0.08);
+      --radius: 12px;
+    }
 
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
+    .btn-primary { 
+      background: var(--primary-gradient); 
+      color: #fff; 
+      border: none; 
+      padding: 10px 20px; 
+      border-radius: 8px; 
+      font-weight: 600; 
+      font-size: 14px;
+      cursor: pointer; 
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(255, 71, 87, 0.3);
+    }
+    .btn-primary:active { transform: scale(0.96); }
+    
+    .input { 
+      padding: 14px; 
+      border-radius: 10px; 
+      border: 1.5px solid #e1e8ed; 
+      background: #fff; 
+      color: #333; 
+      font-size: 15px; 
+      width: 100%; 
+      outline: none; 
+      transition: all 0.3s ease;
+    }
+    .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255, 71, 87, 0.1); }
+    
+    .error-box { background: #fee2e2; color: #b91c1c; padding: 20px; margin: 20px; border-radius: var(--radius); font-family: monospace; font-size: 14px; }
+    
+    /* Header */
+    .header { display: flex; align-items: center; padding: 15px 16px; gap: 12px; background: #fff; position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+    .header-logo { height: 42px; border-radius: 10px; object-fit: contain; }
+    .header-title { font-size: 18px; margin: 0; flex: 1; font-weight: 700; color: var(--dark); line-height: 1.2; }
 
-:root {
-  --bg: #f8f9fa; --card: #ffffff; --text: #212529; --muted: #6c757d;
-  --primary: #6f42c1; --primary-light: #e2d9f3; --border: #dee2e6; --green: #198754;
-}
+    /* Notice Bar */
+    .notice-bar { display: flex; align-items: center; background: #fff; margin: 15px 16px; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); border: 1px solid #f1f2f6; }
+    .notice-label { background: var(--primary-gradient); color: #fff; padding: 10px 15px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .notice-text-container { flex: 1; overflow: hidden; white-space: nowrap; padding: 0 12px; position: relative; }
+    .notice-text { display: inline-block; font-size: 13px; color: var(--dark); font-weight: 500; animation: marquee 15s linear infinite; }
+    @keyframes marquee { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
 
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:80px}
-body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Hind Siliguri', sans-serif; padding-bottom: 80px; }
-button, input { font: inherit; } button { cursor: pointer; }
+    /* Slider */
+    .slider-wrapper { margin: 0 16px; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-md); position: relative; }
+    .slider-container { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .slider-container::-webkit-scrollbar { display: none; }
+    .slider-image { width: 100%; height: 180px; object-fit: cover; flex-shrink: 0; scroll-snap-align: center; display: block; }
+    
+    .slider-dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; margin-bottom: 20px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; transition: all 0.3s ease; }
+    .dot.active { background: var(--primary); width: 24px; border-radius: 4px; }
 
-/* TOPBAR */
-.topbar { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 12px 5%; display: flex; align-items: center; justify-content: space-between; }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; cursor: pointer; }
-.logo { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--primary-light); font-size: 22px; overflow: hidden; }
-.logo img { width: 100%; height: 100%; object-fit: cover; }
-.brand span { color: var(--primary); }
-.navbtn { background: var(--primary-light); color: var(--primary); border: none; border-radius: 20px; padding: 8px 16px; font-weight: 600; }
+    /* Support Button */
+    .support-btn-container { padding: 0 16px 20px 16px; }
+    .support-btn { background: var(--primary-gradient); color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 12px; padding: 10px 20px; border-radius: 30px; box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3); transition: transform 0.2s; }
+    .support-btn:active { transform: scale(0.96); }
+    .support-btn .icon { background: rgba(255,255,255,0.2); width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .support-btn .text { display: flex; flex-direction: column; }
+    .support-btn .text span { font-size: 10px; opacity: 0.9; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+    .support-btn .text strong { font-size: 15px; font-weight: 700; }
 
-.container { max-width: 1050px; margin: auto; padding: 17px; }
+    /* Categories */
+    .section-header { display: flex; align-items: center; gap: 8px; padding: 0 16px; margin-bottom: 15px; }
+    .section-header h2 { font-size: 18px; font-weight: 700; color: var(--dark); margin: 0; }
+    .section-header .stripe { width: 5px; height: 20px; background: var(--primary); border-radius: 3px; }
+    .section-header .emoji { font-size: 20px; }
 
-/* SLIDER */
-.slider-container { width: 100%; height: 160px; overflow: hidden; position: relative; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-top: 5px; }
-.slide { width: 100%; height: 100%; display: none; align-items: center; justify-content: center; flex-direction: column; }
-.slide.active { display: flex; animation: fade 0.8s; }
-@keyframes fade { from{opacity:0.5} to{opacity:1} }
-.slide h2 { font-size: 20px; color: var(--primary); margin: 0; font-weight: 700; }
-.slide p { margin: 5px 0 0; font-size: 14px; color: var(--muted); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 0 16px 25px 16px; }
+    .category-card { background: var(--card-bg); border-radius: var(--radius); overflow: hidden; text-decoration: none; color: var(--dark); display: flex; flex-direction: column; box-shadow: var(--shadow-sm); border: 1px solid #f1f2f6; transition: all 0.2s ease; }
+    .category-card:active { transform: scale(0.97); }
+    .category-card .img-wrapper { width: 100%; aspect-ratio: 1/1; background: #f8f9fa; display: flex; align-items: center; justify-content: center; position: relative; }
+    .category-card img { width: 100%; height: 100%; object-fit: cover; }
+    .category-card .title { padding: 10px 5px; text-align: center; font-size: 13px; font-weight: 600; color: var(--dark); line-height: 1.2; }
 
-/* CATEGORY TABS */
-.category-tabs { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; margin-top: 15px; }
-.category-tabs::-webkit-scrollbar { display: none; }
-.category-tabs button { padding: 8px 16px; border-radius: 20px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 600; white-space: nowrap; transition: 0.2s; }
-.category-tabs button.active { background: var(--primary); color: white; border-color: var(--primary); }
+    /* Packages */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .package-card { background: var(--card-bg); border-radius: var(--radius); padding: 16px; text-decoration: none; color: var(--dark); box-shadow: var(--shadow-sm); border: 1px solid #f1f2f6; display: flex; flex-direction: column; align-items: center; text-align: center; transition: all 0.2s ease; position: relative; overflow: hidden; }
+    .package-card:active { transform: scale(0.97); }
+    .package-card .diamonds { font-size: 22px; font-weight: 800; color: var(--primary); margin-bottom: 5px; display: flex; align-items: center; gap: 5px; }
+    .package-card .name { font-size: 14px; font-weight: 600; color: var(--text-gray); margin-bottom: 12px; }
+    .package-card .price { font-size: 16px; font-weight: 700; color: #fff; background: var(--dark); padding: 6px 16px; border-radius: 20px; box-shadow: var(--shadow-sm); }
 
-/* HEADINGS & GRIDS */
-.heading { display: flex; align-items: center; justify-content: space-between; margin: 25px 0 15px; }
-.heading h2 { margin: 0; font-size: 20px; font-weight: 700; }
-.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 15px; }
+    /* Bottom Nav */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; display: flex; border-top: 1px solid #f1f2f6; z-index: 100; padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -4px 15px rgba(0,0,0,0.04); }
+    .nav-item { flex: 1; text-align: center; padding: 12px 0; text-decoration: none; font-size: 13px; color: var(--text-gray); font-weight: 600; transition: all 0.3s; }
+    .nav-item.active { color: var(--primary); }
+    .nav-item div { font-size: 22px; margin-bottom: 4px; transition: transform 0.3s; }
+    .nav-item.active div { transform: translateY(-3px); }
+    
+    /* Floating WhatsApp */
+    .whatsapp-float { position: fixed; bottom: 80px; right: 16px; z-index: 200; }
+    .whatsapp-float button { background: #25D366; border: none; color: #fff; width: 55px; height: 55px; border-radius: 50%; font-size: 26px; cursor: pointer; box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4); display: flex; align-items: center; justify-content: center; transition: transform 0.3s; }
+    .whatsapp-float button:active { transform: scale(0.9); }
 
-/* PACKAGES */
-.package { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px 10px; text-align: center; transition: all 0.2s; }
-.package.selected { border: 2px solid var(--primary); box-shadow: 0 4px 12px rgba(111, 66, 193, 0.15); }
-.diamond { font-size: 28px; margin-bottom: 5px; }
-.package h3 { font-size: 15px; margin: 5px 0; font-weight: 600; }
-.price { color: var(--primary); font-size: 20px; font-weight: 700; }
-.package button { width: 100%; margin-top: 10px; padding: 8px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; font-weight: 600; transition: 0.2s; }
-.package.selected button { background: var(--primary); color: white; border-color: var(--primary); }
+    /* Payment Copy Button */
+    .copy-btn { background: var(--primary-gradient); border: none; color: #fff; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: var(--shadow-sm); }
+    
+    /* Status Badges */
+    .badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; }
+    .badge-pending { background: #fff3cd; color: #856404; }
+    .badge-processing { background: #dbeafe; color: #1e40af; }
+    .badge-completed { background: #d4edda; color: #155724; }
+    .badge-cancelled { background: #f8d7da; color: #721c24; }
 
-/* PANELS & FORMS */
-.panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-top: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
-.panel h2 { font-size: 18px; margin: 0 0 15px; font-weight: 700; }
-.field { margin-bottom: 15px; }
-.field label { display: block; margin-bottom: 6px; color: var(--text); font-weight: 600; font-size: 14px; }
-.field input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); outline: none; font-size: 15px; }
-.field input:focus { border-color: var(--primary); background: #fff; }
-
-/* AUTH BOX */
-.auth-box { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-top: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-.auth-box.active { display: block; }
-.auth-tabs { display: flex; gap: 10px; margin-bottom: 20px; background: var(--bg); padding: 5px; border-radius: 10px; }
-.auth-tabs button { flex: 1; padding: 10px; background: transparent; border: none; color: var(--muted); border-radius: 8px; font-weight: 600; }
-.auth-tabs button.active { background: var(--card); color: var(--primary); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-.auth-msg { font-size: 13px; color: #dc3545; margin-bottom: 15px; display: none; text-align: center; }
-
-/* PAYMENT */
-.payment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.pay-option { padding: 15px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); text-align: left; }
-.pay-option.active { border: 2px solid var(--primary); background: var(--primary-light); }
-.pay-option b { display: block; font-size: 18px; color: var(--primary); }
-.pay-option small { color: var(--muted); font-size: 12px; }
-.pay-info { padding: 12px; margin-top: 12px; border-radius: 10px; background: #fff3cd; color: #856404; font-size: 14px; font-weight: 600; text-align: center; }
-
-.submit { width: 100%; padding: 15px; border: 0; border-radius: 12px; background: var(--primary); color: white; font-size: 16px; font-weight: 700; box-shadow: 0 4px 10px rgba(111, 66, 193, 0.3); }
-.submit:disabled { opacity: 0.6; box-shadow: none; }
-
-/* RESULTS & CARDS */
-.result { display: none; padding: 15px; margin-top: 15px; background: #d1e7dd; border: 1px solid #badbcc; border-radius: 10px; color: #0f5132; text-align: center; }
-.result.error { background: #f8d7da; border-color: #f5c2c7; color: #842029; }
-.status { display: inline-block; padding: 4px 10px; border-radius: 20px; background: #fff3cd; color: #856404; font-size: 12px; font-weight: 600; margin-top: 5px; }
-
-/* RULES SECTION */
-#rulesSection { display: none; margin-top: 20px; }
-#rulesContent { font-size: 14px; color: var(--text); line-height: 1.6; white-space: pre-wrap; }
-
-/* FLOATING SUPPORT */
-.support-fab { position: fixed; right: 20px; bottom: 90px; z-index: 90; background: var(--primary); color: white; width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 4px 15px rgba(111, 66, 193, 0.4); cursor: pointer; transition: transform 0.2s; }
-.support-fab:active { transform: scale(0.9); }
-.support-popup { position: fixed; right: 20px; bottom: 155px; z-index: 95; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 10px; display: none; flex-direction: column; gap: 8px; box-shadow: 0 5px 25px rgba(0,0,0,0.15); width: 180px; }
-.support-popup.active { display: flex; animation: popUp 0.3s ease-out; }
-@keyframes popUp { from{opacity:0; transform:translateY(20px)} to{opacity:1; transform:translateY(0)} }
-.support-popup a { display: flex; align-items: center; gap: 10px; padding: 10px; text-decoration: none; color: var(--text); font-weight: 600; border-radius: 10px; transition: background 0.2s; }
-.support-popup a:hover { background: var(--bg); }
-.support-popup a span { font-size: 20px; }
-.wa-color { color: #25D366; } .ms-color { color: #0084FF; } .tg-color { color: #0088cc; }
-
-/* BOTTOM NAV */
-.bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; z-index: 100; background: var(--card); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); }
-.bottom-nav button { border: 0; background: transparent; color: var(--muted); padding: 5px 2px; font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 3px; font-weight: 600; }
-.bottom-nav button span { font-size: 22px; }
-.bottom-nav button.active { color: var(--primary); }
-
-footer { text-align: center; padding: 30px 10px; color: var(--muted); font-size: 13px; }
-footer b { color: var(--text); }
-
-/* MY ORDERS PAGE (SLIDE UP) */
-.my-orders-page { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: var(--bg); z-index: 200; overflow-y: auto; transform: translateY(100%); transition: transform 0.3s ease-in-out; padding-bottom: 80px; }
-.my-orders-page.open { transform: translateY(0); }
-.page-header { position: sticky; top: 0; background: var(--card); padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); z-index: 10; }
-.page-header h2 { margin: 0; font-size: 18px; }
-.close-page { background: var(--bg); border: none; padding: 8px 12px; border-radius: 8px; font-size: 16px; font-weight: bold; color: var(--text); }
-.my-orders-list { padding: 20px; display: grid; gap: 12px; }
-.my-order-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; font-size: 14px; }
-.my-order-card p { margin: 5px 0; color: var(--muted); }
-.my-order-card b { color: var(--text); }
-
-@media(max-width: 650px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-</style>
+    /* Clean Modal Popup */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 20px; }
+    .modal-card { background: #fff; border-radius: 14px; padding: 24px 20px; width: 100%; max-width: 340px; text-align: center; box-shadow: 0 12px 30px rgba(0,0,0,0.2); }
+    .modal-message { font-size: 16px; font-weight: 700; color: var(--dark); margin-bottom: 18px; }
+  </style>
 </head>
 <body>
-
-<header class="topbar">
- <div class="brand" onclick="goSection('home')">
-  <div class="logo" id="siteLogo">💎</div>
-  <div>XRS DIAMOND <span>BAZAR</span></div>
- </div>
- <button class="navbtn" id="authNavBtn" onclick="toggleAuth()">Login</button>
-</header>
-
-<main class="container">
-<section id="home">
-  <div class="slider-container" id="slider">
-    <div class="slide active" style="background:#e2d9f3"><h2>Free Fire Diamond Top Up</h2><p>সবচেয়ে কম দামে, দ্রুত ডেলিভারি!</p></div>
-    <div class="slide" style="background:#d1e7dd"><h2>100% Safe & Secure</h2><p>বিশ্বস্ততার সাথে আপনার টপ-আপ করুন</p></div>
+  <div id="root">
+    <div style="text-align:center; padding: 50px 20px; color: #888;">
+      <div style="width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 15px auto;"></div>
+      লোড হচ্ছে...
+    </div>
+    <style>@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }</style>
   </div>
-</section>
 
-<div id="notice" style="display:none;margin-top:15px;padding:12px;background:#fff3cd;border:1px solid #ffecb5;border-radius:12px;color:#856404;font-weight:600;font-size:14px;"></div>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/react-router-dom@5.3.4/umd/react-router-dom.min.js"></script>
 
-<section class="auth-box" id="authSection">
-  <div class="auth-tabs">
-    <button id="tabLogin" class="active" onclick="switchAuthTab('login')">Login</button>
-    <button id="tabRegister" onclick="switchAuthTab('register')">Register</button>
-  </div>
-  <div id="authMsg" class="auth-msg"></div>
-  <div id="loginForm">
-    <div class="field"><label>Email</label><input id="loginEmail" type="email" placeholder="আপনার ইমেইল"></div>
-    <div class="field"><label>Password</label><input id="loginPass" type="password" placeholder="পাসওয়ার্ড"></div>
-    <button class="submit" onclick="handleLogin()" id="loginBtn">Login</button>
-  </div>
-  <div id="registerForm" style="display:none">
-    <div class="field"><label>Email</label><input id="regEmail" type="email" placeholder="আপনার ইমেইল"></div>
-    <div class="field"><label>Password</label><input id="regPass" type="password" placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড"></div>
-    <button class="submit" onclick="handleRegister()" id="regBtn">Register</button>
-  </div>
-</section>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
-<section id="packageSection">
- <div class="heading"><h2>💎 Packages</h2></div>
- <div class="category-tabs" id="categoryTabs"></div>
- <div class="grid" id="packages"></div>
-</section>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
-<section class="panel" id="order">
- <h2>🎮 Player Information</h2>
- <div class="field"><label>গেমের ইউআইডি 👇*</label><input id="playerUID" type="text" inputmode="numeric" placeholder="Free Fire UID" maxlength="25"></div>
- <div class="field"><label>যে নাম্বার থেকে টাকা পাঠিয়েছেন👇 *</label><input id="customerPhone" type="tel" placeholder="01XXXXXXXXX" maxlength="15"></div>
-</section>
+  <script type="text/babel">
+    window.addEventListener('error', (e) => {
+      document.getElementById('root').innerHTML = `<div class="error-box"><h3>সিস্টেম এরর:</h3><p>${e.message}</p></div>`;
+    });
 
-<section class="panel">
- <h2>💳 Payment Method</h2>
- <div class="payment-grid">
-  <button class="pay-option active" id="payBkash" onclick="choosePayment('bKash')"><b style="color:#d63384"> বিকাশ </b><small>Send Money</small></button>
-  <button class="pay-option" id="payNagad" onclick="choosePayment('Nagad')"><b style="color:#fd7e14"> নগদ </b><small>Send Money</small></button>
- </div>
- <div class="pay-info" id="paymentInfo">পেমেন্ট নম্বর লোড হচ্ছে...</div>
- <div class="field" style="margin-top:15px"><label>ট্রানজেকশন ID👇 *</label><input id="transactionID" type="text" placeholder="Transaction ID" maxlength="30"></div>
- <div class="field"><label>Selected Package</label><input id="selectedInfo" readonly placeholder="একটি Package নির্বাচন করুন" style="background:#e9ecef"></div>
- <button class="submit" id="submitOrder" onclick="placeOrder()">অর্ডার কনফার্ম করুন</button>
- <div class="result" id="orderResult"></div>
-</section>
+    try {
+      const firebaseConfig = {
+        apiKey: "AIzaSyBxoFJpYhSMlKHtm5nOVcNb5-gnQdFBaHc",
+        authDomain: "suhag-store.firebaseapp.com",
+        projectId: "suhag-store",
+        storageBucket: "suhag-store.firebasestorage.app",
+        messagingSenderId: "101953108593",
+        appId: "1:101953108593:web:237e9a85e106c6e0d979d0",
+        measurementId: "G-F9KCD2R3TW"
+      };
 
-<section class="panel" id="tracking">
- <h2>📦 Track via Order ID</h2>
- <div style="display:flex;gap:8px;">
-  <input id="trackCode" type="text" placeholder="Order ID" style="flex:1;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);outline:none;">
-  <button id="trackBtn" onclick="trackOrder()" style="padding:10px 15px;border:0;border-radius:9px;color:white;background:var(--primary);font-weight:600;">Track</button>
- </div>
- <div class="result" id="trackResult"></div>
-</section>
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+      const db = firebase.firestore();
 
-<!-- NEW RULES SECTION -->
-<section class="panel" id="rulesSection">
-  <h2>📜 আমাদের নিয়মাবলী (Rules)</h2>
-  <div id="rulesContent"></div>
-</section>
+      const { createContext, useContext, useEffect, useState } = React;
+      const { HashRouter, Switch, Route, Link, useParams, useHistory, useLocation } = ReactRouterDOM;
 
-</main>
+      // ========== Auth Context ==========
+      const AuthContext = createContext();
+      function AuthProvider({ children }) {
+        const [user, setUser] = useState(null);
+        const [loading, setLoading] = useState(true);
 
-<footer><b>XRS DIAMOND BAZAR</b><br>© 2026 All Rights Reserved.</footer>
+        useEffect(() => {
+          const unsub = auth.onAuthStateChanged((u) => { 
+            setUser(u); 
+            setLoading(false); 
+          });
+          return unsub;
+        }, []);
 
-<!-- MY ORDERS FULL PAGE SLIDE UP -->
-<div class="my-orders-page" id="myOrdersPage">
-  <div class="page-header">
-    <h2>📦 My Orders</h2>
-    <button class="close-page" onclick="closeMyOrders()">✕ Close</button>
-  </div>
-  <div class="my-orders-list" id="myOrdersList"></div>
-</div>
+        const login = (email, password) => auth.signInWithEmailAndPassword(email, password);
+        const register = (email, password) => auth.createUserWithEmailAndPassword(email, password);
+        const logout = () => auth.signOut();
+        
+        return <AuthContext.Provider value={{ user, loading, login, register, logout }}>{children}</AuthContext.Provider>;
+      }
+      const useAuth = () => useContext(AuthContext);
 
-<div class="support-fab" onclick="toggleSupportPopup()">🎧</div>
-<div class="support-popup" id="supportPopup">
-  <a id="popWa" href="#" target="_blank"><span class="wa-color">🟢</span> WhatsApp</a>
-  <a id="popMs" href="#" target="_blank"><span class="ms-color">🔵</span> Messenger</a>
-  <a id="popTg" href="#" target="_blank"><span class="tg-color">🔷</span> Telegram</a>
-</div>
+      // ========== Data Hooks ==========
+      function useSiteSettings() {
+        const [data, setData] = useState(null);
+        useEffect(() => {
+          const unsub = db.collection("siteSettings").doc("main").onSnapshot((snap) => {
+            if (snap.exists) setData(snap.data());
+          }, err => console.log("Settings error:", err));
+          return unsub;
+        }, []);
+        return data;
+      }
 
-<nav class="bottom-nav">
- <button class="active" onclick="goSection('home',this)"><span>⌂</span>Home</button>
- <button onclick="openMyOrders(this)"><span>📦</span>My Orders</button>
- <button onclick="goSection('tracking',this)"><span>🔍</span>Track</button>
-</nav>
+      function useCategories() {
+        const [list, setList] = useState([]);
+        useEffect(() => {
+          const unsub = db.collection("categories").orderBy("order").onSnapshot((snap) => {
+            setList(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+          }, err => console.log("Category error:", err));
+          return unsub;
+        }, []);
+        return list;
+      }
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getFirestore, collection, getDocs, doc, getDoc, setDoc, serverTimestamp, query, where } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+      function usePackages(categoryId) {
+        const [list, setList] = useState([]);
+        useEffect(() => {
+          if (!categoryId) {
+            setList([]);
+            return;
+          }
+          const unsub = db.collection("packages").where("categoryId", "==", categoryId).onSnapshot((snap) => {
+            const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            items.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+            setList(items);
+          }, err => console.log("Package error:", err));
+          return unsub;
+        }, [categoryId]);
+        return list;
+      }
 
-const firebaseConfig = {
-  apiKey: "AIzaSyBxoFJpYhSMlKHtm5nOVcNb5-gnQdFBaHc",
-  authDomain: "suhag-store.firebaseapp.com",
-  projectId: "suhag-store",
-  storageBucket: "suhag-store.firebasestorage.app",
-  messagingSenderId: "101953108593",
-  appId: "1:101953108593:web:237e9a85e106c6e0d979d0",
-  measurementId: "G-F9KCD2R3TW"
-};
+      function useMyOrders(uid) {
+        const [list, setList] = useState([]);
+        useEffect(() => {
+          if (!uid) {
+            setList([]);
+            return;
+          }
+          const unsub = db.collection("orders").where("userId", "==", uid).onSnapshot((snap) => {
+            const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            items.sort((a, b) => {
+              const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : Date.now();
+              const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : Date.now();
+              return tB - tA;
+            });
+            setList(items);
+          }, err => console.log("Orders error:", err));
+          return unsub;
+        }, [uid]);
+        return list;
+      }
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-const auth = getAuth(app);
-const $ = id => document.getElementById(id);
+      // ========== Bottom Nav ==========
+      function BottomNav() {
+        const { pathname } = useLocation();
+        const isActive = (path) => pathname === path ? "active" : "";
+        return (
+          <nav className="bottom-nav">
+            <Link to="/" className={`nav-item ${isActive("/")}`}>
+              <div>🏠</div>
+              Home
+            </Link>
+            <Link to="/my-orders" className={`nav-item ${isActive("/my-orders")}`}>
+              <div>📦</div>
+              My Order
+            </Link>
+          </nav>
+        );
+      }
 
-let currentUser = null;
-let selectedPackage = null;
-let paymentMethod = "bKash";
-let currentCategory = "all";
-let allCategories = [], allPackages = [];
-let settings = { bkashNumber:"", nagadNumber:"", notice:"", maintenanceMode:false, supportNumber:"", messengerLink:"", telegramLink:"", storeRules:"" };
+      // ========== Floating WhatsApp ==========
+      function WhatsAppButton() {
+        const settings = useSiteSettings();
+        const [open, setOpen] = useState(false);
+        const number = settings?.whatsappNumber || "8801700000000"; 
+        return (
+          <div className="whatsapp-float">
+            {open && (
+              <div style={{ background: "#fff", color: "#000", padding: 15, borderRadius: 12, marginBottom: 10, fontSize: 14, boxShadow: "0 10px 25px rgba(0,0,0,0.15)", border: "1px solid #f1f2f6" }}>
+                <a href={`https://wa.me/${number}`} target="_blank" rel="noreferrer" style={{ color: "#25D366", fontWeight: "bold", textDecoration: "none", display: "flex", alignItems: "center", gap: 8 }}>
+                  <span>💬</span> WhatsApp এ চ্যাট করুন
+                </a>
+              </div>
+            )}
+            <button onClick={() => setOpen(!open)}>💬</button>
+          </div>
+        );
+      }
 
-function escapeHTML(value){ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function showResult(id,message,error=false){ const box=$(id); box.style.display="block"; box.className=error?"result error":"result"; box.innerHTML=message; }
+      // ========== Home ==========
+      function Home() {
+        const settings = useSiteSettings();
+        const categories = useCategories();
+        const { user, logout } = useAuth();
+        
+        const sliderRef = React.useRef(null);
+        const [currentSlide, setCurrentSlide] = useState(0);
 
-window.toggleSupportPopup = function() { $("supportPopup").classList.toggle("active"); }
+        useEffect(() => {
+          if (!settings?.sliderImages || settings.sliderImages.length <= 1) return;
+          const interval = setInterval(() => {
+            if (sliderRef.current) {
+              const { scrollLeft, clientWidth, scrollWidth } = sliderRef.current;
+              if (scrollLeft + clientWidth >= scrollWidth - 10) {
+                sliderRef.current.scrollTo({ left: 0, behavior: "smooth" });
+              } else {
+                sliderRef.current.scrollBy({ left: clientWidth, behavior: "smooth" });
+              }
+            }
+          }, 3500);
+          return () => clearInterval(interval);
+        }, [settings]);
 
-/* SLIDER */
-let slideIndex = 0;
-setInterval(() => {
-  const slides = document.querySelectorAll(".slide");
-  if(slides.length === 0) return;
-  slides[slideIndex].classList.remove("active");
-  slideIndex = (slideIndex + 1) % slides.length;
-  slides[slideIndex].classList.add("active");
-}, 4000);
+        const handleScroll = () => {
+          if (sliderRef.current) {
+            const scrollPos = sliderRef.current.scrollLeft;
+            const width = sliderRef.current.clientWidth;
+            setCurrentSlide(Math.round(scrollPos / width));
+          }
+        };
 
-async function loadSliders() {
-  try {
-    const snap = await getDocs(collection(db, "sliders"));
-    const slides = snap.docs.map(d => d.data());
-    if (slides.length === 0) {
-      $("slider").innerHTML = `<div class="slide active" style="background:#e2d9f3; display:flex;"><h2>Free Fire Top Up</h2><p>Fast Delivery</p></div>`;
-      return;
-    }
-    
-    $("slider").innerHTML = slides.map((s, i) => {
-      let bgStyle = `background-color:${escapeHTML(s.bgColor || '#e2d9f3')};`;
-      if (s.bgImage) { bgStyle = `background-image:url('${escapeHTML(s.bgImage)}'); background-size:cover; background-position:center;`; }
+        return (
+          <div style={{ background: "var(--light-bg)", minHeight: "100vh" }}>
+            <header className="header">
+              {settings?.logoUrl && <img src={settings.logoUrl} alt="logo" className="header-logo" />}
+              <h1 className="header-title">{settings?.siteName || "FF Diamond Topup"}</h1>
+              {user ? (
+                <button onClick={logout} className="btn-primary" style={{ padding: "8px 16px", fontSize: 13 }}>Logout</button>
+              ) : (
+                <Link to="/my-orders" className="btn-primary" style={{ padding: "8px 16px", fontSize: 13, textDecoration: "none", display: "inline-block" }}>Login</Link>
+              )}
+            </header>
+
+            {settings?.noticeText && (
+              <div className="notice-bar">
+                <div className="notice-label"><span>🔴</span> NOTICE</div>
+                <div className="notice-text-container">
+                  <div className="notice-text">{settings.noticeText}</div>
+                </div>
+              </div>
+            )}
+
+            {settings?.sliderImages?.length > 0 && (
+              <div className="slider-wrapper">
+                <div className="slider-container" ref={sliderRef} onScroll={handleScroll}>
+                  {settings.sliderImages.map((s, i) => (
+                    <img key={i} src={s.url} alt="slide" className="slider-image" />
+                  ))}
+                </div>
+              </div>
+            )}
+            
+            <div className="slider-dots">
+              {settings?.sliderImages?.map((_, i) => (
+                <div key={i} className={`dot ${currentSlide === i ? "active" : ""}`} />
+              ))}
+            </div>
+
+            <div className="support-btn-container">
+              <a href={`https://wa.me/${settings?.whatsappNumber || ''}`} target="_blank" rel="noreferrer" className="support-btn">
+                <div className="icon">➤</div>
+                <div className="text">
+                  <span>SUPPORT</span>
+                  <strong>Telegram</strong>
+                </div>
+              </a>
+            </div>
+
+            <div className="section-header">
+              <div className="stripe"></div>
+              <h2>Mega Offer</h2>
+              <span className="emoji">⚡</span>
+            </div>
+            
+            <div className="grid-3">
+              {categories.length === 0 && <p style={{ color: "#888", gridColumn: "span 3", textAlign: "center", padding: "20px 0" }}>কোনো ক্যাটাগরি নেই।</p>}
+              {categories.map(cat => (
+                <Link key={cat.id} to={`/category/${cat.id}`} className="category-card">
+                  <div className="img-wrapper">
+                    {cat.imageUrl ? (
+                      <img src={cat.imageUrl} alt={cat.name} />
+                    ) : (
+                      <span style={{fontSize: 32, opacity: 0.5}}>💎</span>
+                    )}
+                  </div>
+                  <div className="title">{cat.name}</div>
+                </Link>
+              ))}
+            </div>
+
+            {settings?.groupLinks?.length > 0 && (
+              <div style={{ padding: "0 16px 30px 16px" }}>
+                <h3 style={{ fontSize: 15, marginBottom: 12, color: "var(--dark)", fontWeight: 700 }}>আমাদের গ্রুপে জয়েন করুন</h3>
+                <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                  {settings.groupLinks.map((g, i) => (
+                    <a key={i} href={g.url} target="_blank" rel="noreferrer" style={{
+                      background: "var(--dark)", color: "#fff", padding: "10px 16px", borderRadius: 8, fontSize: 13, textDecoration: "none", fontWeight: 600, boxShadow: "var(--shadow-sm)"
+                    }}>{g.label}</a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      // ========== Category Page ==========
+      function CategoryPage() {
+        const { id } = useParams();
+        const categories = useCategories();
+        const category = categories.find(c => c.id === id);
+        const packages = usePackages(id);
+
+        return (
+          <div style={{ background: "var(--light-bg)", minHeight: "100vh" }}>
+            <header className="header" style={{ position: "sticky", top: 0 }}>
+              <Link to="/" style={{ color: "var(--dark)", textDecoration: "none", fontSize: 24, display: "flex", alignItems: "center", width: 32 }}>←</Link>
+              <h2 className="header-title" style={{ textAlign: "center", marginRight: 32 }}>{category?.name || "ক্যাটাগরি"}</h2>
+            </header>
+
+            <div style={{padding: 16}}>
+              {category?.rules && (
+                <div style={{ background: "#fff", padding: 15, borderRadius: "var(--radius)", fontSize: 13, marginBottom: 20, borderLeft: "4px solid var(--primary)", boxShadow: "var(--shadow-sm)" }}>
+                  <strong style={{ color: "var(--primary)", fontSize: 14 }}>নিয়মাবলী:</strong>
+                  <pre style={{ whiteSpace: "pre-wrap", fontFamily: "inherit", margin: "8px 0 0", color: "var(--text-gray)", lineHeight: 1.5 }}>{category.rules}</pre>
+                </div>
+              )}
+
+              <div className="grid-2">
+                {packages.length === 0 && <p style={{ color: "#888", gridColumn: "span 2", textAlign: "center", padding: "30px 0" }}>এই ক্যাটাগরিতে কোনো প্যাকেজ নেই।</p>}
+                {packages.map(p => (
+                  <Link key={p.id} to={`/order/${p.id}`} className="package-card">
+                    <div className="diamonds"><span style={{fontSize:18}}>💎</span> {p.diamonds}</div>
+                    <div className="name">{p.name}</div>
+                    <div className="price">৳ {p.price}</div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      // ========== Order Page ==========
+      function OrderPage() {
+        const { packageId } = useParams();
+        const history = useHistory();
+        const { user } = useAuth();
+        const settings = useSiteSettings();
+
+        const [pkg, setPkg] = useState(null);
+        const [form, setForm] = useState({ playerUid: "", senderNumber: "", trxId: "", paymentMethod: "" });
+        const [submitting, setSubmitting] = useState(false);
+        const [popupMsg, setPopupMsg] = useState("");
+        const [redirectAfterClose, setRedirectAfterClose] = useState(false);
+
+        useEffect(() => {
+          db.collection("packages").doc(packageId).get().then(snap => {
+            if (snap.exists) setPkg({ id: snap.id, ...snap.data() });
+          });
+        }, [packageId]);
+
+        const availableMethods = settings?.paymentMethods || [];
+
+        useEffect(() => {
+          if (availableMethods.length > 0 && !form.paymentMethod) {
+            setForm(prev => ({ ...prev, paymentMethod: availableMethods[0].name }));
+          }
+        }, [availableMethods]);
+
+        const selectedMethodDetails = availableMethods.find(m => m.name === form.paymentMethod);
+
+        const closePopup = () => {
+          const shouldGoOrders = redirectAfterClose;
+          setPopupMsg("");
+          setRedirectAfterClose(false);
+          if (shouldGoOrders) {
+            history.push("/my-orders");
+          }
+        };
+
+        const submit = async (e) => {
+          e.preventDefault();
+          if (!user) { history.push("/my-orders"); return; }
+
+          const cleanUid = form.playerUid.trim();
+          const cleanSender = form.senderNumber.trim();
+          const cleanTrx = form.trxId.trim();
+
+          if (!cleanUid || !cleanSender || !cleanTrx) {
+            setPopupMsg("অর্ডার হবে না। Player UID, মোবাইল নাম্বার এবং Transaction ID — সবগুলো ঘর পূরণ করুন।");
+            return;
+          }
+
+          if (!form.paymentMethod) {
+            setPopupMsg("অর্ডার হবে না। একটি পেমেন্ট মেথড সিলেক্ট করুন।");
+            return;
+          }
+
+          setSubmitting(true);
+          try {
+            await db.collection("orders").add({
+              userId: user.uid,
+              userEmail: user.email,
+              playerUid: cleanUid,
+              senderNumber: cleanSender,
+              trxId: cleanTrx,
+              paymentMethod: form.paymentMethod,
+              packageId: pkg.id,
+              packageName: pkg.name,
+              price: pkg.price,
+              status: "pending",
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            setRedirectAfterClose(true);
+            setPopupMsg("অর্ডার সফলভাবে জমা হয়েছে");
+          } catch (err) {
+            setPopupMsg("ত্রুটি: " + err.message);
+          } finally {
+            setSubmitting(false);
+          }
+        };
+
+        if (!pkg) return (
+          <div style={{ background: "var(--light-bg)", minHeight: "100vh", display: "flex", justifyContent: "center", alignItems: "center" }}>
+            <div style={{ width: 30, height: 30, border: "3px solid #ddd", borderTop: "3px solid var(--primary)", borderRadius: "50%", animation: "spin 1s linear infinite" }}></div>
+          </div>
+        );
+
+        return (
+          <div style={{ background: "var(--light-bg)", minHeight: "100vh" }}>
+            {popupMsg && (
+              <div className="modal-backdrop">
+                <div className="modal-card">
+                  <div className="modal-message">{popupMsg}</div>
+                  <button type="button" className="btn-primary" style={{ width: "100%" }} onClick={closePopup}>
+                    ঠিক আছে
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <header className="header" style={{ position: "sticky", top: 0 }}>
+              <Link to={`/category/${pkg.categoryId}`} style={{ color: "var(--dark)", textDecoration: "none", fontSize: 24, display: "flex", alignItems: "center", width: 32 }}>←</Link>
+              <h2 className="header-title" style={{ textAlign: "center", marginRight: 32 }}>অর্ডার করুন</h2>
+            </header>
+
+            <div style={{padding: 16}}>
+              <div style={{background: "#fff", padding: 20, borderRadius: "var(--radius)", marginBottom: 20, boxShadow: "var(--shadow-sm)", display: "flex", justifyContent: "space-between", alignItems: "center", border: "1px solid #f1f2f6"}}>
+                <div>
+                  <h3 style={{margin: 0, fontSize: 16, color: "var(--dark)"}}>{pkg.name}</h3>
+                  <p style={{margin: "5px 0 0 0", color: "var(--text-gray)", fontSize: 13, fontWeight: 500}}>💎 {pkg.diamonds} ডায়মন্ড</p>
+                </div>
+                <div style={{fontSize: 22, fontWeight: 800, color: "var(--primary)"}}>৳{pkg.price}</div>
+              </div>
+
+              <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 15 }}>
+                <div>
+                  <label style={{fontSize: 13, fontWeight: 600, color: "var(--dark)", marginBottom: 5, display: "block"}}>Player UID</label>
+                  <input className="input" required placeholder="আপনার FF Player UID দিন" value={form.playerUid} onChange={e => setForm({ ...form, playerUid: e.target.value })} />
+                </div>
+                
+                <div>
+                  <label style={{fontSize: 13, fontWeight: 600, color: "var(--dark)", marginBottom: 5, display: "block"}}>যে নাম্বার থেকে টাকা পাঠিয়েছেন</label>
+                  <input className="input" required placeholder="যেমন: 017XXXXXXXX" value={form.senderNumber} onChange={e => setForm({ ...form, senderNumber: e.target.value })} />
+                </div>
+
+                <div>
+                  <label style={{fontSize: 13, fontWeight: 600, color: "var(--dark)", marginBottom: 5, display: "block"}}>Transaction ID (TrxID)</label>
+                  <input className="input" required placeholder="টাকা পাঠানোর পর TrxID দিন" value={form.trxId} onChange={e => setForm({ ...form, trxId: e.target.value })} />
+                </div>
+
+                <div style={{ background: "#fff", padding: 15, borderRadius: "var(--radius)", boxShadow: "var(--shadow-sm)", border: "1px solid #f1f2f6" }}>
+                  <p style={{ margin: "0 0 12px 0", fontWeight: 700, fontSize: 14, color: "var(--dark)" }}>পেমেন্ট মেথড সিলেক্ট করুন:</p>
+                  <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+                    {availableMethods.map((method, idx) => (
+                      <label key={idx} style={{ fontSize: 14, fontWeight: 600, display: "flex", alignItems: "center", gap: 6, background: form.paymentMethod === method.name ? "#fff0f1" : "#f8f9fa", padding: "10px 15px", borderRadius: 8, cursor: "pointer", border: form.paymentMethod === method.name ? "1.5px solid var(--primary)" : "1.5px solid #eee", color: form.paymentMethod === method.name ? "var(--primary)" : "var(--dark)", transition: "all 0.2s" }}>
+                        <input type="radio" name="pm" value={method.name} checked={form.paymentMethod === method.name} onChange={() => setForm({ ...form, paymentMethod: method.name })} style={{accentColor: "var(--primary)"}} /> 
+                        {method.name}
+                      </label>
+                    ))}
+                  </div>
+
+                  {selectedMethodDetails && (
+                    <div style={{ background: "#f0fdf4", padding: 15, borderRadius: 8, marginTop: 15, borderLeft: "4px solid #22c55e" }}>
+                      <p style={{ margin: 0, fontSize: 13, color: "#166534", fontWeight: 500 }}>
+                        নিচের নাম্বারে <strong style={{color: "#15803d"}}>{selectedMethodDetails.instruction}</strong> করুন:
+                      </p>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 10 }}>
+                        <strong style={{ fontSize: 20, color: "#15803d", letterSpacing: 1 }}>{selectedMethodDetails.number}</strong>
+                        <button type="button" onClick={() => {
+                          if (navigator.clipboard?.writeText) {
+                            navigator.clipboard.writeText(selectedMethodDetails.number);
+                          }
+                          setPopupMsg("নাম্বার কপি হয়েছে");
+                        }} className="copy-btn">
+                          📋 কপি করুন
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {settings?.globalRules && (
+                  <div style={{ background: "#fff", padding: 15, borderRadius: "var(--radius)", fontSize: 13, borderLeft: "4px solid var(--primary)", boxShadow: "var(--shadow-sm)" }}>
+                    <strong style={{ color: "var(--primary)", fontSize: 14 }}>📜 সাধারণ নিয়মাবলী:</strong>
+                    <pre style={{ whiteSpace: "pre-wrap", fontFamily: "inherit", margin: "8px 0 0", color: "var(--text-gray)", lineHeight: 1.5 }}>{settings.globalRules}</pre>
+                  </div>
+                )}
+
+                {pkg.rules && (
+                  <div style={{ background: "#fff", padding: 15, borderRadius: "var(--radius)", fontSize: 13, borderLeft: "4px solid #3b82f6", boxShadow: "var(--shadow-sm)" }}>
+                    <strong style={{ color: "#3b82f6", fontSize: 14 }}>📦 প্যাকেজের নিয়মাবলী:</strong>
+                    <pre style={{ whiteSpace: "pre-wrap", fontFamily: "inherit", margin: "8px 0 0", color: "var(--text-gray)", lineHeight: 1.5 }}>{pkg.rules}</pre>
+                  </div>
+                )}
+
+                <button type="submit" disabled={submitting} className="btn-primary" style={{ padding: 16, fontSize: 16, marginTop: 10 }}>
+                  {submitting ? "প্রসেস হচ্ছে..." : user ? "অর্ডার কনফার্ম করুন" : "লগইন করে অর্ডার করুন"}
+                </button>
+              </form>
+            </div>
+          </div>
+        );
+      }
+
+      // ========== My Orders ==========
+      function MyOrders() {
+        const { user, login, register, logout } = useAuth();
+        const orders = useMyOrders(user?.uid);
+
+        const [email, setEmail] = useState("");
+        const [password, setPassword] = useState("");
+        const [isRegister, setIsRegister] = useState(false);
+        const [error, setError] = useState("");
+        const [submitting, setSubmitting] = useState(false);
+
+        const handleAuth = async (e) => {
+          e.preventDefault();
+          setError("");
+          setSubmitting(true);
+          try {
+            if (isRegister) {
+              await register(email, password);
+            } else {
+              await login(email, password);
+            }
+          } catch (err) {
+            setError(err.message);
+          } finally {
+            setSubmitting(false);
+          }
+        };
+
+        return (
+          <div style={{ background: "var(--light-bg)", minHeight: "100vh" }}>
+            <header className="header" style={{ position: "sticky", top: 0 }}>
+              <Link to="/" style={{ color: "var(--dark)", textDecoration: "none", fontSize: 24, display: "flex", alignItems: "center", width: 32 }}>←</Link>
+              <h2 className="header-title" style={{ textAlign: "center", marginRight: 32 }}>আমার অর্ডার</h2>
+            </header>
+
+            <div style={{padding: 16}}>
+              {!user ? (
+                <div style={{ background: "#fff", padding: 25, borderRadius: "var(--radius)", boxShadow: "var(--shadow-sm)", marginTop: 20 }}>
+                  <div style={{ textAlign: "center", marginBottom: 20 }}>
+                    <div style={{ fontSize: 50, marginBottom: 10 }}>🔒</div>
+                    <h3 style={{ color: "var(--dark)", margin: 0 }}>{isRegister ? "নতুন অ্যাকাউন্ট" : "লগইন করুন"}</h3>
+                    <p style={{ color: "var(--text-gray)", fontSize: 13, marginTop: 5 }}>আপনার অর্ডার হিস্ট্রি দেখতে লগইন করুন</p>
+                  </div>
+
+                  {error && <div style={{ background: "#fee2e2", color: "#b91c1c", padding: 10, borderRadius: 6, fontSize: 13, marginBottom: 15 }}>{error}</div>}
+
+                  <form onSubmit={handleAuth} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                    <input className="input" type="email" placeholder="ইমেইল অ্যাড্রেস" value={email} onChange={e => setEmail(e.target.value)} required />
+                    <input className="input" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" value={password} onChange={e => setPassword(e.target.value)} required />
+                    
+                    <button type="submit" disabled={submitting} className="btn-primary" style={{ padding: 14, fontSize: 16, marginTop: 5 }}>
+                      {submitting ? "অপেক্ষা করুন..." : (isRegister ? "রেজিস্টার করুন" : "লগইন করুন")}
+                    </button>
+                  </form>
+
+                  <p style={{ textAlign: "center", marginTop: 20, fontSize: 13, color: "var(--text-gray)" }}>
+                    {isRegister ? "আগে থেকেই অ্যাকাউন্ট আছে?" : "নতুন অ্যাকাউন্ট তৈরি করতে চান?"} <br/>
+                    <span style={{ color: "var(--primary)", cursor: "pointer", fontWeight: "bold", display: "inline-block", marginTop: 5 }} onClick={() => { setIsRegister(!isRegister); setError(""); }}>
+                      {isRegister ? "লগইন করুন" : "রেজিস্টার করুন"}
+                    </span>
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div style={{ background: "#fff", padding: 12, borderRadius: 10, marginBottom: 20, textAlign: "center", boxShadow: "var(--shadow-sm)", border: "1px solid #f1f2f6", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <div style={{textAlign: "left"}}>
+                      <div style={{ fontSize: 11, color: "var(--text-gray)" }}>লগইন করা আছে:</div>
+                      <strong style={{ fontSize: 13, color: "var(--dark)" }}>{user.email}</strong>
+                    </div>
+                    <button onClick={logout} style={{ background: "#fee2e2", color: "#b91c1c", border: "none", padding: "6px 12px", borderRadius: 6, fontSize: 12, fontWeight: "bold", cursor: "pointer" }}>Logout</button>
+                  </div>
+                  
+                  {orders.length === 0 && (
+                    <div style={{ textAlign: "center", padding: 50, color: "var(--text-gray)" }}>
+                      <div style={{ fontSize: 50, marginBottom: 15 }}>📦</div>
+                      <p>আপনার কোনো অর্ডার নেই</p>
+                      <Link to="/" style={{ display: "inline-block", marginTop: 15, background: "var(--primary)", color: "#fff", padding: "10px 20px", borderRadius: 8, textDecoration: "none", fontWeight: "bold" }}>টপআপ করুন</Link>
+                    </div>
+                  )}
+                  
+                  {orders.map(o => (
+                    <div key={o.id} style={{ background: "#fff", borderRadius: "var(--radius)", padding: 16, marginBottom: 15, boxShadow: "var(--shadow-sm)", border: "1px solid #f1f2f6" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, borderBottom: "1px solid #f1f2f6", paddingBottom: 12 }}>
+                        <strong style={{ fontSize: 15, color: "var(--dark)" }}>{o.packageName}</strong>
+                        <span className={`badge badge-${o.status || "pending"}`}>
+                          {(o.status || "pending").toUpperCase()}
+                        </span>
+                      </div>
+                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, fontSize: 13, color: "var(--text-gray)" }}>
+                        <div><strong style={{color: "var(--dark)"}}>UID:</strong> {o.playerUid}</div>
+                        <div><strong style={{color: "var(--dark)"}}>TrxID:</strong> {o.trxId}</div>
+                        <div><strong style={{color: "var(--dark)"}}>Method:</strong> {o.paymentMethod}</div>
+                        <div><strong style={{color: "var(--dark)"}}>Price:</strong> ৳{o.price}</div>
+                      </div>
+                      <div style={{ fontSize: 11, color: "#aaa", marginTop: 12, textAlign: "right" }}>
+                        {o.createdAt?.toDate ? o.createdAt.toDate().toLocaleString() : "এইমাত্র জমা হয়েছে"}
+                      </div>
+                    </div>
+                  ))}
+                </>
+              )}
+            </div>
+          </div>
+        );
+      }
+
+      // ========== App ==========
+      function App() {
+        return (
+          <AuthProvider>
+            <HashRouter>
+              <Switch>
+                <Route exact path="/" component={Home} />
+                <Route path="/category/:id" component={CategoryPage} />
+                <Route path="/order/:packageId" component={OrderPage} />
+                <Route path="/my-orders" component={MyOrders} />
+              </Switch>
+              <BottomNav />
+              <WhatsAppButton />
+            </HashRouter>
+          </AuthProvider>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
       
-      const clickAction = s.link ? `onclick="window.open('${escapeHTML(s.link)}', '_blank')"` : '';
-      const cursorStyle = s.link ? 'cursor:pointer;' : '';
-
-      return `
-      <div class="slide ${i === 0 ? 'active' : ''}" style="${bgStyle} ${cursorStyle}" ${clickAction}>
-        <div style="background: rgba(255,255,255,0.85); padding: 10px 20px; border-radius: 10px; text-align:center; pointer-events:none; backdrop-filter: blur(5px);">
-          <h2>${escapeHTML(s.title)}</h2>
-          <p>${escapeHTML(s.subtitle || '')}</p>
-        </div>
-      </div>
-      `;
-    }).join("");
-  } catch (e) { console.error(e); }
-}
-
-/* AUTH LOGIC */
-window.toggleAuth = function() {
-  if(currentUser) { signOut(auth); return; }
-  const sec = $("authSection");
-  sec.classList.toggle("active");
-  if(sec.classList.contains("active")) sec.scrollIntoView({behavior:"smooth"});
-}
-window.switchAuthTab = function(tab) {
-  $("tabLogin").classList.toggle("active", tab === "login");
-  $("tabRegister").classList.toggle("active", tab === "register");
-  $("loginForm").style.display = tab === "login" ? "block" : "none";
-  $("registerForm").style.display = tab === "register" ? "block" : "none";
-  $("authMsg").style.display = "none";
-}
-function showAuthMsg(msg) { const el = $("authMsg"); el.textContent = msg; el.style.display = "block"; }
-
-window.handleLogin = async function() {
-  const email = $("loginEmail").value.trim(), pass = $("loginPass").value;
-  if(!email || !pass) return showAuthMsg("ইমেইল ও পাসওয়ার্ড দিন।");
-  $("loginBtn").disabled = true; $("loginBtn").textContent = "অপেক্ষা করুন...";
-  try {
-    await signInWithEmailAndPassword(auth, email, pass);
-    $("authSection").classList.remove("active");
-  } catch(e) { showAuthMsg("লগইন ব্যর্থ: " + e.message); }
-  finally { $("loginBtn").disabled = false; $("loginBtn").textContent = "Login"; }
-}
-
-window.handleRegister = async function() {
-  const email = $("regEmail").value.trim(), pass = $("regPass").value;
-  if(!email || pass.length < 6) return showAuthMsg("সঠিক ইমেইল ও ৬ অক্ষরের পাসওয়ার্ড দিন।");
-  $("regBtn").disabled = true; $("regBtn").textContent = "অপেক্ষা করুন...";
-  try {
-    await createUserWithEmailAndPassword(auth, email, pass);
-    $("authSection").classList.remove("active");
-    alert("রেজিস্ট্রেশন সফল হয়েছে!");
-  } catch(e) { showAuthMsg("রেজিস্ট্রেশন ব্যর্থ: " + e.message); }
-  finally { $("regBtn").disabled = false; $("regBtn").textContent = "Register"; }
-}
-
-onAuthStateChanged(auth, user => {
-  currentUser = user;
-  if(user) {
-    $("authNavBtn").textContent = "Logout"; $("authNavBtn").style.background = "#f8d7da"; $("authNavBtn").style.color = "#dc3545";
-    loadMyOrders();
-  } else {
-    $("authNavBtn").textContent = "Login"; $("authNavBtn").style.background = "var(--primary-light)"; $("authNavBtn").style.color = "var(--primary)";
-    closeMyOrders();
-  }
-});
-
-/* MY ORDERS PAGE LOGIC */
-window.openMyOrders = function(btn) {
-  if(!currentUser) { alert("আপনার অর্ডার দেখতে প্রথমে লগইন করুন।"); toggleAuth(); return; }
-  $("myOrdersPage").classList.add("open");
-  document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.remove("active"));
-  if(btn) btn.classList.add("active");
-  loadMyOrders();
-}
-window.closeMyOrders = function() {
-  $("myOrdersPage").classList.remove("open");
-  document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.remove("active"));
-  document.querySelectorAll(".bottom-nav button")[0].classList.add("active");
-}
-
-async function loadMyOrders() {
-  if(!currentUser) return;
-  $("myOrdersList").innerHTML = "<p style='text-align:center'>লোড হচ্ছে...</p>";
-  try {
-    const q = query(collection(db, "orders"), where("customerEmail", "==", currentUser.email));
-    const snap = await getDocs(q);
-    let orders = snap.docs.map(d => ({id:d.id, ...d.data()}));
-    
-    if(orders.length === 0) { $("myOrdersList").innerHTML = '<p style="text-align:center;color:var(--muted)">আপনার কোনো অর্ডার নেই।</p>'; return; }
-    
-    orders.sort((a,b) => (b.createdAt?.toMillis?.()||0) - (a.createdAt?.toMillis?.()||0));
-    const labels = { Pending:"⏳ Pending", Processing:"🔧 Processing", Completed:"✅ Completed", Rejected:"❌ Rejected" };
-    
-    $("myOrdersList").innerHTML = orders.map(o => `
-      <div class="my-order-card">
-        <p><b>Order ID:</b> ${escapeHTML(o.orderCode || o.id)}</p>
-        <p><b>Package:</b> ${escapeHTML(o.packageName)} | <b>Price:</b> ৳${o.price}</p>
-        <p><b>UID:</b> ${escapeHTML(o.playerUID)}</p>
-        <div class="status">${labels[o.status] || o.status}</div>
-      </div>
-    `).join("");
-  } catch(e) { $("myOrdersList").innerHTML = '<p style="color:#dc3545;text-align:center">অর্ডার লোড করা যায়নি। (Permission Error)</p>'; }
-}
-
-window.goSection=function(id,button){ const section=$(id); if(!section)return; section.scrollIntoView({behavior:"smooth",block:"start"}); document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.remove("active")); if(button)button.classList.add("active"); };
-
-/* CATEGORY & PACKAGE RENDER */
-function renderCategories() {
-  let html = `<button class="${currentCategory==='all'?'active':''}" onclick="selectCategory('all')">All</button>`;
-  html += allCategories.map(c => `<button class="${currentCategory===c.id?'active':''}" onclick="selectCategory('${c.id}')">${escapeHTML(c.name)}</button>`).join("");
-  $("categoryTabs").innerHTML = html;
-  renderPackages();
-}
-
-window.selectCategory = function(catId) { currentCategory = catId; renderCategories(); }
-
-function renderPackages() {
-  let filtered = allPackages;
-  if(currentCategory !== 'all') { filtered = allPackages.filter(p => p.categoryId === currentCategory); }
-  if(!filtered.length) { $("packages").innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--muted)">এই ক্যাটাগরিতে কোনো প্যাকেজ নেই।</div>'; return; }
-  
-  $("packages").innerHTML = filtered.map(p=>`
-  <div class="package ${selectedPackage?.id===p.id?"selected":""}">
-   <div class="diamond">💎</div><h3>${escapeHTML(p.name)}</h3>
-   <div class="price">৳${Number(p.price)}</div>
-   <button type="button" data-id="${escapeHTML(p.id)}">${selectedPackage?.id===p.id?"Selected":"Select"}</button>
-  </div>`).join("");
-
-  $("packages").querySelectorAll("[data-id]").forEach(btn=>{ 
-    btn.addEventListener("click",()=>{ const p=allPackages.find(x=>String(x.id)===btn.dataset.id); if(p)selectPackage(p); }); 
-  });
-}
-
-function selectPackage(p){ selectedPackage=p; $("selectedInfo").value=`${p.name} - ৳${p.price}`; renderPackages(); $("order").scrollIntoView({behavior:"smooth"}); }
-
-window.choosePayment=function(method){ paymentMethod=method; $("payBkash").classList.toggle("active",method==="bKash"); $("payNagad").classList.toggle("active",method==="Nagad"); updatePaymentInfo(); };
-function updatePaymentInfo(){ const number=paymentMethod==="bKash"?settings.bkashNumber:settings.nagadNumber; const el=$("paymentInfo"); if(number){ el.innerHTML=`পেমেন্ট নম্বর: <b>${escapeHTML(number)}</b>`; }else{ el.textContent=`পেমেন্ট নম্বর এখনো যুক্ত করা হয়নি।`; } }
-
-async function loadSettings(){
- try{ const snap=await getDoc(doc(db,"settings","store")); if(snap.exists()){ settings={...settings,...snap.data()}; } }catch(e){}
- if(settings.notice){ $("notice").style.display="block"; $("notice").textContent=settings.notice; }
- if(settings.logoUrl) { $("siteLogo").innerHTML = `<img src="${escapeHTML(settings.logoUrl)}" alt="Logo">`; }
- updatePaymentInfo();
- const wa = String(settings.supportNumber||"").replace(/[^0-9]/g,"");
- if(wa){ $("popWa").href="https://wa.me/88"+wa; } else { $("popWa").style.display="none"; }
- if(settings.messengerLink){ $("popMs").href=settings.messengerLink; } else { $("popMs").style.display="none"; }
- if(settings.telegramLink){ $("popTg").href=settings.telegramLink; } else { $("popTg").style.display="none"; }
- if(settings.maintenanceMode){ $("submitOrder").disabled=true; $("submitOrder").textContent="দোকান সাময়িক বন্ধ"; }
- 
- // লোড স্টোর রুলস
- if(settings.storeRules) {
-    $("rulesSection").style.display = "block";
-    $("rulesContent").textContent = settings.storeRules;
-  }
-}
-
-async function loadData(){
- try{ 
-   const catSnap = await getDocs(collection(db,"categories"));
-   allCategories = catSnap.docs.map(d=>({id:d.id,...d.data()}));
-   
-   const pkgSnap = await getDocs(collection(db,"packages")); 
-   allPackages = pkgSnap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.active!==false); 
-   
-   renderCategories();
- }catch(e){ console.warn(e); }
-}
-
-window.placeOrder=async function(){
- if(!currentUser) { alert("অর্ডার করতে প্রথমে লগইন করুন।"); toggleAuth(); return; }
- if(!selectedPackage) return showResult("orderResult","প্রথমে Package নির্বাচন করুন।",true);
- 
- const uid=$("playerUID").value.trim(), phone=$("customerPhone").value.trim(), trx=$("transactionID").value.trim();
- 
- if(!/^[0-9]{5,25}$/.test(uid) || !/^01[3-9][0-9]{8}$/.test(phone) || trx.length<5) return showResult("orderResult","সব তথ্য সঠিকভাবে দিন।",true);
- 
- const button=$("submitOrder"); button.disabled=true; button.textContent="অর্ডার হচ্ছে...";
- try{
-  let code="SD"+Math.random().toString(36).substring(2, 12).toUpperCase();
-  const order={ orderCode:code, customerEmail: currentUser.email, playerUID:uid, customerPhone:phone, packageId:String(selectedPackage.id), packageName:String(selectedPackage.name), diamonds:Number(selectedPackage.diamonds), price:Number(selectedPackage.price), paymentMethod:paymentMethod, transactionID:trx, status:"Pending", createdAt:serverTimestamp(), updatedAt:serverTimestamp() };
-  await setDoc(doc(db,"orders",code),order);
-  
-  showResult("orderResult",`<h3>✅ অর্ডার সফল!</h3><p>Order ID: <b>${code}</b></p><p style="font-size:13px">অর্ডার ট্র্যাক করতে ID টি কপি করে রাখুন।</p><button onclick="navigator.clipboard.writeText('${code}');alert('কপি হয়েছে!')" style="padding:8px 15px;margin-top:10px;background:var(--green);color:white;border:0;border-radius:8px">কপি করুন</button>`);
-  
-  $("playerUID").value=""; $("customerPhone").value=""; $("transactionID").value=""; 
-  loadMyOrders();
-  
- }catch(e){ 
-   console.error(e);
-   showResult("orderResult","অর্ডার ব্যর্থ হয়েছে: "+e.message,true); 
- }finally{ 
-   button.disabled=false; 
-   button.textContent="অর্ডার কনফার্ম করুন"; 
- }
-};
-
-window.trackOrder=async function(){
- const code=$("trackCode").value.trim().toUpperCase(), btn=$("trackBtn");
- if(!code) return;
- btn.disabled=true; btn.textContent="...";
- try{
-  const snap=await getDoc(doc(db,"orders",code));
-  if(!snap.exists()) return showResult("trackResult","পাওয়া যায়নি।",true);
-  const o=snap.data(); const labels={ Pending:"⏳ Pending", Processing:"🔧 Processing", Completed:"✅ Completed", Rejected:"❌ Rejected" };
-  showResult("trackResult",`<h3>📦 Info</h3><p><b>ID:</b> ${escapeHTML(o.orderCode)}</p><p><b>Status:</b></p><span class="status">${escapeHTML(labels[o.status]||o.status)}</span>`);
- }catch(e){ showResult("trackResult","সার্ভার সমস্যা।",true); }finally{ btn.disabled=false; btn.textContent="Track"; }
-};
-
-loadSettings();
-loadData();
-loadSliders();
-</script>
+    } catch (err) {
+      document.getElementById('root').innerHTML = `<div class="error-box">
+        <h3>সিস্টেম এরর:</h3>
+        <p>${err.message}</p>
+      </div>`;
+    }
+  </script>
 </body>
 </html>

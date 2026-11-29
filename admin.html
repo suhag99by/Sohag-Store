@@ -1,500 +1,536 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>XRS DIAMOND BAZAR | Admin</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#0b0b16;color:#f5f3ff;font-family:Arial,sans-serif}
-header{padding:18px 16px;background:#151329;border-bottom:1px solid #30264c;display:flex;justify-content:space-between;align-items:center}
-.brand{font-weight:900;color:#d8b4fe;font-size:18px}
-main{max-width:1050px;margin:auto;padding:18px}
-.panel{background:#17152a;border:1px solid #30294a;border-radius:15px;padding:17px;margin:14px 0}
-h2{font-size:19px;margin:0 0 15px;color:#e9d5ff}
-h3{font-size:16px;margin:0 0 10px;color:#d8b4fe}
-input,select,textarea{width:100%;padding:12px;margin:7px 0 12px;border-radius:9px;border:1px solid #40365c;background:#0e0d1b;color:white;font-size:14px}
-textarea{min-height:75px;resize:vertical}
-button{border:0;border-radius:9px;padding:11px 15px;font-weight:bold;cursor:pointer;background:#9333ea;color:white;margin:4px 3px 4px 0}
-button.secondary{background:#37304d}
-button.danger{background:#b42338}
-button.success{background:#16834d}
-button:disabled{opacity:.5}
-.small{font-size:12px;color:#aaa4bc}
-.hidden{display:none!important}
-.tabs{display:flex;gap:7px;overflow:auto;padding:5px 0 12px}
-.tabs button{white-space:nowrap;background:#29243d}
-.tabs button.active{background:#9333ea}
-.order,.package,.cat-item,.slide-item{padding:14px;margin:10px 0;background:#100f1e;border:1px solid #30294a;border-radius:12px;overflow-wrap:anywhere}
-.order p{margin:7px 0;font-size:13px;color:#d8d3e5}
-.status{display:inline-block;padding:5px 9px;border-radius:20px;background:#45351b;color:#fcd34d;font-size:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.stat{background:#100f1e;border:1px solid #30294a;border-radius:12px;padding:15px}
-.stat strong{font-size:23px;color:#d8b4fe;display:block;margin-top:8px}
-#message{padding:10px;border-radius:8px;margin:10px 0;display:none;font-size:13px}
-#message.ok{display:block;background:#123b2b;color:#86efac}
-#message.err{display:block;background:#451d29;color:#fda4af}
-label{font-size:13px;color:#c4b5fd}
-footer{text-align:center;padding:25px;color:#777;font-size:12px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel - FF Topup</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #0f172a; color: #fff; }
+    #root { min-height: 100vh; display: flex; flex-direction: column; }
+    input, button, textarea, select { font-family: inherit; }
+    .btn { background: #3b82f6; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    .btn-red { background: #ef4444; }
+    .btn-green { background: #22c55e; }
+    .btn-yellow { background: #ffcc00; color: #000; }
+    .input { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: #fff; margin-bottom: 10px; font-size: 14px; }
+    .card { background: #1e293b; padding: 15px; border-radius: 8px; margin-bottom: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); border: 1px solid #334155; }
+    .tab-bar { display: flex; background: #1e293b; border-bottom: 2px solid #334155; overflow-x: auto; white-space: nowrap; }
+    .tab { padding: 12px 16px; cursor: pointer; font-weight: bold; color: #94a3b8; border-bottom: 2px solid transparent; }
+    .tab.active { color: #3b82f6; border-bottom-color: #3b82f6; }
+    .container { padding: 15px; max-width: 800px; margin: 0 auto; width: 100%; }
+    .error-box { background: #7f1d1d; color: #fff; padding: 20px; margin: 20px; border-radius: 8px; font-family: monospace; }
+  </style>
 </head>
 <body>
+  <div id="root"><div style="text-align:center; padding:50px; color:#888;">অ্যাডমিন প্যানেল লোড হচ্ছে...</div></div>
 
-<header>
-  <div class="brand">💎 XRS ADMIN</div>
-  <button id="logoutBtn" class="danger hidden">Logout</button>
-</header>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
-<main>
-  <div id="message"></div>
+  <script type="text/babel">
+    window.addEventListener('error', (e) => {
+      document.getElementById('root').innerHTML = `<div class="error-box"><h3>এরর:</h3><p>${e.message}</p></div>`;
+    });
 
-  <!-- LOGIN SECTION -->
-  <section id="loginSection" class="panel">
-    <h2>🔐 Admin Login</h2>
-    <p class="small">শুধুমাত্র অনুমোদিত Admin প্রবেশ করতে পারবে।</p>
-    <label>Admin Email</label>
-    <input id="email" type="email" value="suhag99by@gmail.com" autocomplete="username">
-    <label>Password</label>
-    <input id="password" type="password" placeholder="তোমার Admin Password" autocomplete="current-password">
-    <button id="loginBtn" style="width:100%">Login to Dashboard</button>
-  </section>
+    try {
+      const firebaseConfig = {
+        apiKey: "AIzaSyBxoFJpYhSMlKHtm5nOVcNb5-gnQdFBaHc",
+        authDomain: "suhag-store.firebaseapp.com",
+        projectId: "suhag-store",
+        storageBucket: "suhag-store.firebasestorage.app",
+        messagingSenderId: "101953108593",
+        appId: "1:101953108593:web:237e9a85e106c6e0d979d0",
+        measurementId: "G-F9KCD2R3TW"
+      };
 
-  <!-- DASHBOARD SECTION -->
-  <section id="dashboard" class="hidden">
-    <div class="panel">
-      <h2>👋 Welcome, Admin</h2>
-      <div class="grid">
-        <div class="stat">Total Orders<strong id="totalOrders">0</strong></div>
-        <div class="stat">Pending Orders<strong id="pendingOrders">0</strong></div>
-        <div class="stat">Completed Orders<strong id="completedOrders">0</strong></div>
-      </div>
-    </div>
+      const ADMIN_EMAIL = "suhag99by@gmail.com"; 
 
-    <nav class="tabs">
-      <button class="active" data-tab="orders">📦 Orders</button>
-      <button data-tab="categories">📁 Categories</button>
-      <button data-tab="packages">💎 Packages</button>
-      <button data-tab="sliders">🖼️ Slider</button>
-      <button data-tab="settings">⚙️ Settings</button>
-    </nav>
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+      const { createContext, useContext, useEffect, useState } = React;
 
-    <!-- ORDERS TAB -->
-    <section id="ordersTab" class="panel">
-      <h2>📦 Customer Orders</h2>
-      <button id="refreshOrders">↻ Refresh Orders</button>
-      <select id="orderFilter">
-        <option value="All">All Orders</option>
-        <option value="Pending">Pending</option>
-        <option value="Processing">Processing</option>
-        <option value="Completed">Completed</option>
-        <option value="Rejected">Rejected</option>
-      </select>
-      <div id="ordersList"><p class="small">Orders লোড হচ্ছে...</p></div>
-    </section>
+      // ========== Auth Context ==========
+      const AuthContext = createContext();
+      function AuthProvider({ children }) {
+        const [user, setUser] = useState(null);
+        const [loading, setLoading] = useState(true);
 
-    <!-- CATEGORIES TAB -->
-    <section id="categoriesTab" class="panel hidden">
-      <h2>📁 Category Management</h2>
-      <form id="categoryForm">
-        <input id="categoryId" type="hidden">
-        <label>Category Name</label>
-        <input id="categoryName" placeholder="যেমন: Diamonds, Weekly Pass" required>
-        <button type="submit" id="saveCategory">Save Category</button>
-        <button type="button" class="secondary" id="clearCategory">Clear</button>
-      </form>
-      <hr style="border-color:#30294a">
-      <h3>Existing Categories</h3>
-      <div id="categoriesList">Loading...</div>
-    </section>
+        useEffect(() => {
+          const unsub = auth.onAuthStateChanged((u) => { 
+            setUser(u); 
+            setLoading(false); 
+          });
+          return unsub;
+        }, []);
 
-    <!-- PACKAGES TAB -->
-    <section id="packagesTab" class="panel hidden">
-      <h2>💎 Package Management</h2>
-      <form id="packageForm">
-        <input id="packageId" type="hidden">
-        <label>Select Category</label>
-        <select id="packageCategory" required></select>
-        <label>Package Name</label>
-        <input id="packageName" placeholder="যেমন: 115 Diamonds" required>
-        <label>Diamond Amount</label>
-        <input id="packageDiamonds" type="number" min="0" placeholder="115" required>
-        <label>Price (BDT)</label>
-        <input id="packagePrice" type="number" min="1" placeholder="90" required>
-        <label>Package Status</label>
-        <select id="packageActive">
-          <option value="true">Active</option>
-          <option value="false">Inactive</option>
-        </select>
-        <button type="submit" id="savePackage">Save Package</button>
-        <button type="button" class="secondary" id="clearPackage">Clear</button>
-      </form>
-      <hr style="border-color:#30294a">
-      <h3>Existing Packages</h3>
-      <div id="packagesList">Loading...</div>
-    </section>
-
-    <!-- SLIDERS TAB -->
-    <section id="slidersTab" class="panel hidden">
-      <h2>🖼️ Slider Management</h2>
-      <form id="sliderForm">
-        <input id="sliderId" type="hidden">
-        <label>Slide Title</label>
-        <input id="sliderTitle" placeholder="Title" required>
-        <label>Slide Subtitle</label>
-        <input id="sliderSubtitle" placeholder="Subtitle">
-        <label>Background Image URL (Optional)</label>
-        <input id="sliderImage" type="url" placeholder="https://example.com/image.jpg">
-        <label>Redirect Link (ক্লিক করলে যে লিংকে যাবে)</label>
-        <input id="sliderLink" type="url" placeholder="https://youtube.com/... অথবা ছবির লিংক">
-        <label>Background Color</label>
-        <input id="sliderColor" type="color" value="#e2d9f3">
-        <button type="submit" id="saveSlider">Save Slide</button>
-        <button type="button" class="secondary" id="clearSlider">Clear</button>
-      </form>
-      <hr style="border-color:#30294a">
-      <h3>Existing Slides</h3>
-      <div id="slidersList">Loading...</div>
-    </section>
-
-    <!-- SETTINGS TAB -->
-    <section id="settingsTab" class="panel hidden">
-      <h2>⚙️ Store Settings</h2>
-      <form id="settingsForm">
-        <label>bKash Number</label>
-        <input id="bkashNumber" placeholder="01XXXXXXXXX">
-        <label>Nagad Number</label>
-        <input id="nagadNumber" placeholder="01XXXXXXXXX">
-        <label>WhatsApp / Support Number</label>
-        <input id="supportNumber" placeholder="8801XXXXXXXXX">
-        <label>Messenger Link</label>
-        <input id="messengerLink" type="url" placeholder="https://m.me/yourpage">
-        <label>Telegram Link</label>
-        <input id="telegramLink" type="url" placeholder="https://t.me/yourusername">
-        <label>Logo URL</label>
-        <input id="logoUrl" type="url" placeholder="https://example.com/logo.png">
-        <label>Store Notice</label>
-        <textarea id="storeNotice" placeholder="Customer-দের জন্য নোটিশ"></textarea>
+        const login = (email, password) => auth.signInWithEmailAndPassword(email, password);
+        const register = (email, password) => auth.createUserWithEmailAndPassword(email, password);
+        const logout = () => auth.signOut();
         
-        <!-- NEW RULES INPUT -->
-        <label>Store Rules / Policy (কাস্টমারদের জন্য নিয়মাবলী)</label>
-        <textarea id="storeRules" placeholder="যেমন: ১. ভুল UID দিলে দায় আমাদের নয়।&#10;২. অর্ডার কনফার্ম করার পর রিফান্ড হবে না।" style="min-height:100px;"></textarea>
+        return <AuthContext.Provider value={{ user, loading, login, register, logout }}>{children}</AuthContext.Provider>;
+      }
+      const useAuth = () => useContext(AuthContext);
+
+      function LoginScreen() {
+        const { login, register } = useAuth();
+        const [email, setEmail] = useState("");
+        const [password, setPassword] = useState("");
+        const [isRegister, setIsRegister] = useState(false);
+        const [error, setError] = useState("");
+
+        const handleSubmit = async (e) => {
+          e.preventDefault();
+          setError("");
+          try {
+            if (isRegister) {
+              await register(email, password);
+              alert("অ্যাকাউন্ট তৈরি সফল হয়েছে!");
+            } else {
+              await login(email, password);
+            }
+          } catch (err) {
+            setError(err.message);
+          }
+        };
+
+        return (
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100vh", padding: 20 }}>
+            <div style={{ background: "#1e293b", padding: 30, borderRadius: 10, width: "100%", maxWidth: 400 }}>
+              <h2 style={{ textAlign: "center", marginBottom: 20 }}>{isRegister ? "Admin Registration" : "Admin Login"}</h2>
+              {error && <p style={{ color: "#ef4444", marginBottom: 10, fontSize: 13 }}>{error}</p>}
+              
+              <form onSubmit={handleSubmit}>
+                <input className="input" type="email" placeholder="ইমেইল (suhag99by@gmail.com)" value={email} onChange={e => setEmail(e.target.value)} required />
+                <input className="input" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" value={password} onChange={e => setPassword(e.target.value)} required />
+                <button type="submit" className="btn btn-yellow" style={{ width: "100%", padding: 12, marginTop: 10 }}>
+                  {isRegister ? "রেজিস্টার করুন" : "লগইন করুন"}
+                </button>
+              </form>
+
+              <p style={{ textAlign: "center", marginTop: 15, fontSize: 13, color: "#94a3b8" }}>
+                {isRegister ? "আগে থেকেই অ্যাকাউন্ট আছে?" : "নতুন অ্যাকাউন্ট তৈরি করতে চান?"} <br/>
+                <span style={{ color: "#3b82f6", cursor: "pointer", fontWeight: "bold" }} onClick={() => setIsRegister(!isRegister)}>
+                  {isRegister ? "লগইন করুন" : "রেজিস্টার করুন"}
+                </span>
+              </p>
+            </div>
+          </div>
+        );
+      }
+
+      // ---- Site Settings Tab ----
+      function SiteSettingsTab() {
+        const [data, setData] = useState({ 
+          siteName: "", logoUrl: "", noticeText: "", whatsappNumber: "", 
+          globalRules: "", sliderImages: [], groupLinks: [], 
+          paymentMethods: [
+            { name: "bKash", number: "017XXXXXXXX", instruction: "Send Money" },
+            { name: "Nagad", number: "017XXXXXXXX", instruction: "Send Money" }
+          ]
+        });
+        const [loading, setLoading] = useState(true);
+
+        useEffect(() => {
+          const unsub = db.collection("siteSettings").doc("main").onSnapshot(
+            (snap) => {
+              if (snap.exists) {
+                const snapData = snap.data();
+                if (snapData.paymentMethods) {
+                  snapData.paymentMethods = snapData.paymentMethods.map(pm => {
+                    if (typeof pm === 'string') return { name: pm, number: "", instruction: "Send Money" };
+                    return pm;
+                  });
+                } else {
+                  snapData.paymentMethods = [
+                    { name: "bKash", number: "", instruction: "Send Money" },
+                    { name: "Nagad", number: "", instruction: "Send Money" }
+                  ];
+                }
+                setData(snapData);
+              }
+              setLoading(false);
+            },
+            (error) => {
+              console.error("Error:", error);
+              setLoading(false);
+              alert("সেটিংস লোড করতে সমস্যা: " + error.message);
+            }
+          );
+          return unsub;
+        }, []);
+
+        const save = async () => {
+          try {
+            await db.collection("siteSettings").doc("main").set(data, { merge: true });
+            alert("সফলভাবে সেভ হয়েছে!");
+          } catch (err) {
+            alert("সেভ করতে সমস্যা হয়েছে: " + err.message);
+          }
+        };
+
+        const addSlider = () => {
+          const url = prompt("স্লাইডার ছবির URL দিন:");
+          if (url) setData({ ...data, sliderImages: [...(data.sliderImages || []), { url }] });
+        };
+        const removeSlider = (index) => {
+          const arr = [...(data.sliderImages || [])]; arr.splice(index, 1);
+          setData({ ...data, sliderImages: arr });
+        };
+
+        const addGroup = () => {
+          const label = prompt("গ্রুপের নাম:");
+          const url = prompt("লিংক দিন:");
+          if (label && url) setData({ ...data, groupLinks: [...(data.groupLinks || []), { label, url }] });
+        };
+        const removeGroup = (index) => {
+          const arr = [...(data.groupLinks || [])]; arr.splice(index, 1);
+          setData({ ...data, groupLinks: arr });
+        };
+
+        const addPaymentMethod = () => {
+          setData({ ...data, paymentMethods: [...(data.paymentMethods || []), { name: "", number: "", instruction: "Send Money" }] });
+        };
+        const removePaymentMethod = (index) => {
+          const arr = [...(data.paymentMethods || [])]; arr.splice(index, 1);
+          setData({ ...data, paymentMethods: arr });
+        };
+        const updatePaymentMethod = (index, field, value) => {
+          const arr = [...(data.paymentMethods || [])];
+          arr[index][field] = value;
+          setData({ ...data, paymentMethods: arr });
+        };
+
+        if (loading) return <p style={{ color: "#fff", padding: 20 }}>লোড হচ্ছে...</p>;
+
+        return (
+          <div>
+            <div className="card">
+              <h3>সাইট সেটিংস</h3>
+              <label>সাইটের নাম:</label>
+              <input className="input" value={data.siteName || ""} onChange={e => setData({ ...data, siteName: e.target.value })} />
+              
+              <label>লোগো URL:</label>
+              <input className="input" value={data.logoUrl || ""} onChange={e => setData({ ...data, logoUrl: e.target.value })} />
+
+              <label>নোটিশ:</label>
+              <textarea className="input" rows="2" value={data.noticeText || ""} onChange={e => setData({ ...data, noticeText: e.target.value })}></textarea>
+
+              <label>সাধারণ নিয়মাবলী:</label>
+              <textarea className="input" rows="4" value={data.globalRules || ""} onChange={e => setData({ ...data, globalRules: e.target.value })}></textarea>
+
+              <label>WhatsApp নাম্বার:</label>
+              <input className="input" value={data.whatsappNumber || ""} onChange={e => setData({ ...data, whatsappNumber: e.target.value })} />
+              
+              <button onClick={save} className="btn btn-green">সেভ করুন</button>
+            </div>
+
+            {/* পেমেন্ট মেথড */}
+            <div className="card">
+              <h3>পেমেন্ট মেথড সমূহ</h3>
+              <button onClick={addPaymentMethod} className="btn" style={{ marginBottom: 15 }}>+ নতুন পেমেন্ট মেথড</button>
+              
+              {data.paymentMethods?.map((pm, i) => (
+                <div key={i} style={{ background: "#0f172a", padding: 12, borderRadius: 8, marginBottom: 10, border: "1px solid #334155" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+                    <strong style={{ color: "#3b82f6" }}>মেথড {i + 1}</strong>
+                    <button onClick={() => removePaymentMethod(i)} className="btn btn-red" style={{ padding: "4px 8px", fontSize: 12 }}>ডিলিট</button>
+                  </div>
+                  <label style={{ fontSize: 12, color: "#cbd5e1" }}>মেথডের নাম:</label>
+                  <input className="input" value={pm.name} onChange={e => updatePaymentMethod(i, "name", e.target.value)} />
+                  <label style={{ fontSize: 12, color: "#cbd5e1" }}>পেমেন্ট নাম্বার:</label>
+                  <input className="input" value={pm.number} onChange={e => updatePaymentMethod(i, "number", e.target.value)} />
+                  <label style={{ fontSize: 12, color: "#cbd5e1" }}>নির্দেশনা:</label>
+                  <input className="input" value={pm.instruction} onChange={e => updatePaymentMethod(i, "instruction", e.target.value)} />
+                </div>
+              ))}
+            </div>
+
+            <div className="card">
+              <h3>স্লাইডার ইমেজ</h3>
+              <button onClick={addSlider} className="btn" style={{ marginBottom: 10 }}>+ নতুন স্লাইডার</button>
+              {data.sliderImages?.map((img, i) => (
+                <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "#0f172a", padding: 8, borderRadius: 6, marginBottom: 6 }}>
+                  <span style={{ fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", maxWidth: "70%" }}>{img.url}</span>
+                  <button onClick={() => removeSlider(i)} className="btn btn-red" style={{ padding: "4px 8px", fontSize: 12 }}>ডিলিট</button>
+                </div>
+              ))}
+            </div>
+
+            <div className="card">
+              <h3>গ্রুপ লিংক</h3>
+              <button onClick={addGroup} className="btn" style={{ marginBottom: 10 }}>+ নতুন গ্রুপ</button>
+              {data.groupLinks?.map((g, i) => (
+                <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "#0f172a", padding: 8, borderRadius: 6, marginBottom: 6 }}>
+                  <span style={{ fontSize: 12 }}>{g.label}</span>
+                  <button onClick={() => removeGroup(i)} className="btn btn-red" style={{ padding: "4px 8px", fontSize: 12 }}>ডিলিট</button>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      }
+
+      // ---- Categories Tab ----
+      function CategoriesTab() {
+        const [list, setList] = useState([]);
+        const [form, setForm] = useState({ name: "", imageUrl: "", rules: "", order: 1 });
+
+        useEffect(() => {
+          const unsub = db.collection("categories").orderBy("order").onSnapshot(snap => {
+            setList(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+          }, err => console.log(err));
+          return unsub;
+        }, []);
+
+        const add = async () => {
+          if (!form.name) return alert("নাম দিন");
+          await db.collection("categories").add(form);
+          setForm({ name: "", imageUrl: "", rules: "", order: 1 });
+          alert("যোগ হয়েছে!");
+        };
+
+        const del = async (id) => {
+          if (window.confirm("ডিলিট করবেন?")) await db.collection("categories").doc(id).delete();
+        };
+
+        return (
+          <div>
+            <div className="card">
+              <h3>নতুন ক্যাটাগরি</h3>
+              <input className="input" placeholder="ক্যাটাগরির নাম" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
+              <input className="input" placeholder="ইমেজ URL" value={form.imageUrl} onChange={e => setForm({ ...form, imageUrl: e.target.value })} />
+              <textarea className="input" placeholder="নিয়মাবলী" rows="3" value={form.rules} onChange={e => setForm({ ...form, rules: e.target.value })}></textarea>
+              <input className="input" type="number" placeholder="অর্ডার (১, ২, ৩...)" value={form.order} onChange={e => setForm({ ...form, order: Number(e.target.value) })} />
+              <button onClick={add} className="btn btn-green">যোগ করুন</button>
+            </div>
+
+            <h3>ক্যাটাগরি লিস্ট</h3>
+            {list.map(cat => (
+              <div key={cat.id} className="card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                  <img src={cat.imageUrl} alt="" style={{ width: 40, height: 40, borderRadius: 6, objectFit: "cover" }} />
+                  <div>
+                    <strong>{cat.name}</strong> <br/>
+                    <small style={{ color: "#94a3b8" }}>অর্ডার: {cat.order}</small>
+                  </div>
+                </div>
+                <button onClick={() => del(cat.id)} className="btn btn-red">ডিলিট</button>
+              </div>
+            ))}
+          </div>
+        );
+      }
+
+      // ---- Packages Tab ----
+      function PackagesTab() {
+        const [list, setList] = useState([]);
+        const [cats, setCats] = useState([]);
+        const [form, setForm] = useState({ categoryId: "", name: "", diamonds: "", price: "", rules: "", order: 1 });
+
+        useEffect(() => {
+          const unsub1 = db.collection("categories").orderBy("order").onSnapshot(snap => {
+            setCats(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+          }, err => console.log(err));
+          const unsub2 = db.collection("packages").orderBy("order").onSnapshot(snap => {
+            setList(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+          }, err => console.log(err));
+          return () => { unsub1(); unsub2(); };
+        }, []);
+
+        const add = async () => {
+          if (!form.categoryId || !form.name || !form.diamonds || !form.price) return alert("সব ঘর পূরণ করুন");
+          await db.collection("packages").add(form);
+          setForm({ ...form, name: "", diamonds: "", price: "", rules: "" });
+          alert("যোগ হয়েছে!");
+        };
+
+        const del = async (id) => {
+          if (window.confirm("ডিলিট করবেন?")) await db.collection("packages").doc(id).delete();
+        };
+
+        return (
+          <div>
+            <div className="card">
+              <h3>নতুন প্যাকেজ</h3>
+              <select className="input" value={form.categoryId} onChange={e => setForm({ ...form, categoryId: e.target.value })}>
+                <option value="">ক্যাটাগরি সিলেক্ট করুন</option>
+                {cats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+              <input className="input" placeholder="প্যাকেজের নাম (যেমন: ১০০ ডায়মন্ড)" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
+              <input className="input" placeholder="ডায়মন্ড সংখ্যা" value={form.diamonds} onChange={e => setForm({ ...form, diamonds: e.target.value })} />
+              <input className="input" placeholder="দাম (৳)" type="number" value={form.price} onChange={e => setForm({ ...form, price: Number(e.target.value) })} />
+              <textarea className="input" placeholder="প্যাকেজের নিয়মাবলী" rows="3" value={form.rules} onChange={e => setForm({ ...form, rules: e.target.value })}></textarea>
+              <input className="input" type="number" placeholder="অর্ডার" value={form.order} onChange={e => setForm({ ...form, order: Number(e.target.value) })} />
+              <button onClick={add} className="btn btn-green">যোগ করুন</button>
+            </div>
+
+            <h3>প্যাকেজ লিস্ট</h3>
+            {list.map(p => (
+              <div key={p.id} className="card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div>
+                  <strong>{p.name}</strong> | 💎 {p.diamonds} | ৳{p.price} <br/>
+                  <small style={{ color: "#94a3b8" }}>ক্যাটাগরি: {cats.find(c => c.id === p.categoryId)?.name || "N/A"}</small>
+                </div>
+                <button onClick={() => del(p.id)} className="btn btn-red">ডিলিট</button>
+              </div>
+            ))}
+          </div>
+        );
+      }
+
+      // ---- Orders Tab ----
+      function OrdersTab() {
+        const [orders, setOrders] = useState([]);
+        const [errorMsg, setErrorMsg] = useState("");
+
+        useEffect(() => {
+          const unsub = db.collection("orders").onSnapshot(
+            snap => {
+              const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+              items.sort((a, b) => {
+                const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : Date.now();
+                const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : Date.now();
+                return tB - tA;
+              });
+              setOrders(items);
+              setErrorMsg("");
+            },
+            err => {
+              console.log(err);
+              setErrorMsg("অর্ডার লোড করতে সমস্যা হচ্ছে: " + err.message);
+            }
+          );
+          return unsub;
+        }, []);
+
+        const updateStatus = async (id, status) => {
+          try {
+            await db.collection("orders").doc(id).update({ status });
+          } catch (err) {
+            alert("স্ট্যাটাস আপডেট করতে সমস্যা: " + err.message);
+          }
+        };
+
+        const deleteOrder = async (id, packageName) => {
+          const confirmed = window.confirm(`"${packageName}" অর্ডারটি ডিলিট করতে চান?`);
+          if (!confirmed) return;
+          try {
+            await db.collection("orders").doc(id).delete();
+          } catch (err) {
+            alert("অর্ডার ডিলিট করতে সমস্যা: " + err.message);
+          }
+        };
+
+        return (
+          <div>
+            <h3>সব অর্ডার</h3>
+            {errorMsg && (
+              <div className="card" style={{ borderColor: "#ef4444", color: "#fca5a5" }}>
+                {errorMsg}
+              </div>
+            )}
+            {!errorMsg && orders.length === 0 && (
+              <div className="card" style={{ color: "#94a3b8" }}>
+                এখনো কোনো অর্ডার আসেনি।
+              </div>
+            )}
+            {orders.map(o => (
+              <div key={o.id} className="card">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
+                  <strong>{o.packageName} - ৳{o.price}</strong>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <select 
+                      value={o.status || "pending"} 
+                      onChange={(e) => updateStatus(o.id, e.target.value)}
+                      style={{ background: o.status === 'completed' ? '#22c55e' : o.status === 'cancelled' ? '#ef4444' : '#fbbf24', color: "#000", padding: "4px 8px", borderRadius: 4, border: "none", fontWeight: "bold" }}
+                    >
+                      <option value="pending">Pending</option>
+                      <option value="processing">Processing</option>
+                      <option value="completed">Completed</option>
+                      <option value="cancelled">Cancelled</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => deleteOrder(o.id, o.packageName)}
+                      className="btn btn-red"
+                      style={{ padding: "4px 10px", fontSize: 12 }}
+                    >
+                      ডিলিট
+                    </button>
+                  </div>
+                </div>
+                <div style={{ fontSize: 13, color: "#cbd5e1" }}>
+                  User: {o.userEmail}<br/>
+                  Player UID: {o.playerUid}<br/>
+                  Sender: {o.senderNumber} | TrxID: {o.trxId}<br/>
+                  Method: {o.paymentMethod}<br/>
+                  Date: {o.createdAt?.toDate ? o.createdAt.toDate().toLocaleString() : "এইমাত্র এসেছে"}
+                </div>
+              </div>
+            ))}
+          </div>
+        );
+      }
+
+
+      // ========== Main App ==========
+      function App() {
+        const { user, loading, logout } = useAuth();
+        const [activeTab, setActiveTab] = useState("settings");
+
+        if (loading) return <div style={{ padding: 50, textAlign: "center", color: "#fff" }}>লোড হচ্ছে...</div>;
+        if (!user) return <LoginScreen />;
         
-        <label>Maintenance Mode</label>
-        <select id="maintenanceMode">
-          <option value="false">OFF - Store Open</option>
-          <option value="true">ON - Store Maintenance</option>
-        </select>
-        <button type="submit">Save Settings</button>
-      </form>
-    </section>
-  </section>
-</main>
+        if (user.email !== ADMIN_EMAIL) {
+          return (
+            <div style={{ textAlign: "center", padding: 50, color: "#fff" }}>
+              <h2 style={{ color: "#ef4444" }}>অ্যাক্সেস ডিনাইড!</h2>
+              <p>আপনি ({user.email}) অ্যাডমিন নন।</p>
+              <button onClick={logout} className="btn btn-red" style={{ marginTop: 20 }}>লগআউট করুন</button>
+            </div>
+          );
+        }
 
-<footer>XRS DIAMOND BAZAR • Admin Dashboard</footer>
+        return (
+          <div>
+            <header style={{ background: "#1e293b", padding: 15, display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #334155" }}>
+              <h2 style={{ fontSize: 18 }}>Admin Panel</h2>
+              <div>
+                <span style={{ fontSize: 12, marginRight: 10, color: "#94a3b8" }}>{user.email}</span>
+                <button onClick={logout} className="btn btn-red" style={{ padding: "6px 12px", fontSize: 12 }}>Logout</button>
+              </div>
+            </header>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import { getFirestore, collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+            <div className="tab-bar">
+              <div className={`tab ${activeTab === "settings" ? "active" : ""}`} onClick={() => setActiveTab("settings")}>সেটিংস</div>
+              <div className={`tab ${activeTab === "categories" ? "active" : ""}`} onClick={() => setActiveTab("categories")}>ক্যাটাগরি</div>
+              <div className={`tab ${activeTab === "packages" ? "active" : ""}`} onClick={() => setActiveTab("packages")}>প্যাকেজ</div>
+              <div className={`tab ${activeTab === "orders" ? "active" : ""}`} onClick={() => setActiveTab("orders")}>অর্ডার</div>
+            </div>
 
-const firebaseConfig = {
-  apiKey: "AIzaSyBxoFJpYhSMlKHtm5nOVcNb5-gnQdFBaHc",
-  authDomain: "suhag-store.firebaseapp.com",
-  projectId: "suhag-store",
-  storageBucket: "suhag-store.firebasestorage.app",
-  messagingSenderId: "101953108593",
-  appId: "1:101953108593:web:237e9a85e106c6e0d979d0",
-  measurementId: "G-F9KCD2R3TW"
-};
+            <div className="container">
+              {activeTab === "settings" && <SiteSettingsTab />}
+              {activeTab === "categories" && <CategoriesTab />}
+              {activeTab === "packages" && <PackagesTab />}
+              {activeTab === "orders" && <OrdersTab />}
+            </div>
+          </div>
+        );
+      }
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const $ = id => document.getElementById(id);
+      ReactDOM.createRoot(document.getElementById("root")).render(
+        <AuthProvider><App /></AuthProvider>
+      );
 
-let currentOrders = [], currentPackages = [], currentCategories = [], currentSliders = [];
-
-function showMessage(message, type="ok") {
-  const el = $("message"); el.textContent = message; el.className = type; el.style.display = "block"; window.scrollTo({top:0,behavior:"smooth"});
-}
-function escapeHTML(value) { return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
-function formatDate(value) { try { if (!value) return "N/A"; return value.toDate ? value.toDate().toLocaleString("bn-BD") : new Date(value).toLocaleString("bn-BD"); } catch { return "N/A"; } }
-function setLoggedInView(user) { $("loginSection").classList.toggle("hidden", !!user); $("dashboard").classList.toggle("hidden", !user); $("logoutBtn").classList.toggle("hidden", !user); }
-
-async function checkAdmin(user) {
-  const adminRef = doc(db, "admins", user.uid);
-  const adminSnap = await getDoc(adminRef);
-  return adminSnap.exists() && adminSnap.data().active === true;
-}
-
-onAuthStateChanged(auth, async user => {
-  if (!user) { setLoggedInView(null); return; }
-  try {
-    const allowed = await checkAdmin(user);
-    if (!allowed) { await signOut(auth); showMessage("Admin অনুমোদিত নয়।","err"); return; }
-    setLoggedInView(user);
-    await loadAll();
-  } catch (error) { await signOut(auth); showMessage("Admin যাচাই করা যায়নি।","err"); }
-});
-
-$("loginBtn").addEventListener("click", async () => {
-  const email = $("email").value.trim(), password = $("password").value;
-  if (!email || !password) return showMessage("Email ও Password দিন।","err");
-  $("loginBtn").disabled = true;
-  try { await signInWithEmailAndPassword(auth,email,password); $("password").value = ""; }
-  catch (error) { showMessage("Login হয়নি: " + error.message,"err"); }
-  finally { $("loginBtn").disabled = false; }
-});
-$("logoutBtn").addEventListener("click", async () => { await signOut(auth); showMessage("Logout সফল।"); });
-
-async function loadAll() { await Promise.all([loadOrders(),loadCategories(),loadSliders(),loadSettings()]); }
-
-/* ORDERS */
-async function loadOrders() {
-  $("ordersList").textContent = "Orders লোড হচ্ছে...";
-  try {
-    const snap = await getDocs(collection(db,"orders"));
-    currentOrders = snap.docs.map(d => ({id:d.id,...d.data()}));
-    currentOrders.sort((a,b) => (b.createdAt?.toMillis?.()||0) - (a.createdAt?.toMillis?.()||0));
-    $("totalOrders").textContent = currentOrders.length;
-    $("pendingOrders").textContent = currentOrders.filter(o=>o.status==="Pending").length;
-    $("completedOrders").textContent = currentOrders.filter(o=>o.status==="Completed").length;
-    renderOrders();
-  } catch(error) { $("ordersList").textContent = "Orders লোড হয়নি: " + error.message; }
-}
-
-function renderOrders() {
-  const filter = $("orderFilter").value;
-  const list = currentOrders.filter(o=>filter==="All" || o.status===filter);
-  if (!list.length) { $("ordersList").innerHTML = '<p class="small">কোনো Order পাওয়া যায়নি।</p>'; return; }
-  $("ordersList").innerHTML = list.map(o => `
-    <article class="order">
-      <h3>${escapeHTML(o.packageName || "Package")}</h3>
-      <p><b>ID:</b> ${escapeHTML(o.orderCode || o.id)} | <b>Email:</b> ${escapeHTML(o.customerEmail||'')}</p>
-      <p><b>UID:</b> ${escapeHTML(o.playerUID)}</p>
-      <p><b>Phone:</b> ${escapeHTML(o.customerPhone)} | <b>TrxID:</b> ${escapeHTML(o.transactionID)}</p>
-      <p><b>Price:</b> ৳${escapeHTML(o.price)} | <b>Payment:</b> ${escapeHTML(o.paymentMethod)}</p>
-      <p><b>Date:</b> ${escapeHTML(formatDate(o.createdAt))}</p>
-      <p><b>Status:</b> <span class="status">${escapeHTML(o.status || "Pending")}</span></p>
-      <label>Update Order Status</label>
-      <select id="status-${escapeHTML(o.id)}">${["Pending","Processing","Completed","Rejected"].map(s=>`<option value="${s}" ${o.status===s?"selected":""}>${s}</option>`).join("")}</select>
-      <button class="success" data-update="${escapeHTML(o.id)}">Update Status</button>
-    </article>
-  `).join("");
-
-  document.querySelectorAll("[data-update]").forEach(btn => {
-    btn.addEventListener("click", async () => {
-      const id = btn.dataset.update, status = $("status-"+id).value;
-      btn.disabled = true;
-      try { await updateDoc(doc(db,"orders",id),{status, updatedAt:new Date()}); showMessage("Status আপডেট হয়েছে।"); await loadOrders(); }
-      catch(error) { showMessage("আপডেট হয়নি: "+error.message,"err"); }
-      finally { btn.disabled = false; }
-    });
-  });
-}
-$("refreshOrders").addEventListener("click",loadOrders);
-$("orderFilter").addEventListener("change",renderOrders);
-
-/* SLIDERS */
-async function loadSliders() {
-  $("slidersList").textContent = "Sliders লোড হচ্ছে...";
-  try {
-    const snap = await getDocs(collection(db,"sliders"));
-    currentSliders = snap.docs.map(d=>({id:d.id,...d.data()}));
-    renderSliders();
-  } catch(error) { $("slidersList").textContent = "লোড হয়নি: "+error.message; }
-}
-
-function renderSliders() {
-  if (!currentSliders.length) { $("slidersList").innerHTML = '<p class="small">কোনো স্লাইড নেই।</p>'; return; }
-  $("slidersList").innerHTML = currentSliders.map(s=>`
-    <div class="slide-item">
-      <h3>${escapeHTML(s.title)}</h3>
-      <p class="small">${escapeHTML(s.subtitle||'')}</p>
-      <p class="small">Link: ${escapeHTML(s.link||'None')}</p>
-      <button data-sedit="${escapeHTML(s.id)}">Edit</button>
-      <button class="danger" data-sdel="${escapeHTML(s.id)}">Delete</button>
-    </div>
-  `).join("");
-
-  document.querySelectorAll("[data-sedit]").forEach(btn=>{
-    btn.addEventListener("click",()=>{
-      const s = currentSliders.find(x=>x.id===btn.dataset.sedit);
-      $("sliderId").value=s.id; $("sliderTitle").value=s.title || ""; $("sliderSubtitle").value=s.subtitle || "";
-      $("sliderImage").value=s.bgImage || ""; $("sliderLink").value=s.link || ""; $("sliderColor").value=s.bgColor || "#e2d9f3";
-      $("saveSlider").textContent="Update Slide"; $("sliderForm").scrollIntoView({behavior:"smooth"});
-    });
-  });
-
-  document.querySelectorAll("[data-sdel]").forEach(btn=>{
-    btn.addEventListener("click",async()=>{
-      if(!confirm("স্লাইড ডিলিট করতে চান?")) return;
-      try { await deleteDoc(doc(db,"sliders",btn.dataset.sdel)); showMessage("স্লাইড ডিলিট হয়েছে।"); await loadSliders(); }
-      catch(e) { showMessage("ডিলিট হয়নি: "+e.message,"err"); }
-    });
-  });
-}
-
-$("sliderForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const id = $("sliderId").value.trim();
-  const data = {
-    title: $("sliderTitle").value.trim(),
-    subtitle: $("sliderSubtitle").value.trim(),
-    bgImage: $("sliderImage").value.trim(),
-    link: $("sliderLink").value.trim(),
-    bgColor: $("sliderColor").value
-  };
-  if(!data.title) return;
-  try {
-    const ref = id ? doc(db,"sliders",id) : doc(collection(db,"sliders"));
-    await setDoc(ref,data,{merge:true});
-    showMessage("স্লাইড সেভ হয়েছে।"); clearSliderForm(); await loadSliders();
-  } catch(e) { showMessage("সেভ হয়নি: "+e.message,"err"); }
-});
-function clearSliderForm(){ $("sliderForm").reset(); $("sliderId").value=""; $("saveSlider").textContent="Save Slide"; }
-$("clearSlider").addEventListener("click",clearSliderForm);
-
-/* CATEGORIES */
-async function loadCategories() {
-  $("categoriesList").textContent = "Categories লোড হচ্ছে...";
-  try {
-    const snap = await getDocs(collection(db,"categories"));
-    currentCategories = snap.docs.map(d=>({id:d.id,...d.data()}));
-    renderCategories();
-    $("packageCategory").innerHTML = currentCategories.map(c=>`<option value="${escapeHTML(c.id)}">${escapeHTML(c.name)}</option>`).join("");
-    await loadPackages();
-  } catch(error) { $("categoriesList").textContent = "লোড হয়নি: "+error.message; }
-}
-
-function renderCategories() {
-  if (!currentCategories.length) { $("categoriesList").innerHTML = '<p class="small">কোনো ক্যাটাগরি নেই।</p>'; return; }
-  $("categoriesList").innerHTML = currentCategories.map(c=>`
-    <div class="cat-item">
-      <h3>${escapeHTML(c.name)}</h3>
-      <button data-cedit="${escapeHTML(c.id)}">Edit</button>
-      <button class="danger" data-cdel="${escapeHTML(c.id)}">Delete</button>
-    </div>
-  `).join("");
-
-  document.querySelectorAll("[data-cedit]").forEach(btn=>{
-    btn.addEventListener("click",()=>{
-      const c = currentCategories.find(x=>x.id===btn.dataset.cedit);
-      $("categoryId").value=c.id; $("categoryName").value=c.name; $("saveCategory").textContent="Update Category";
-    });
-  });
-
-  document.querySelectorAll("[data-cdel]").forEach(btn=>{
-    btn.addEventListener("click",async()=>{
-      if(!confirm("ক্যাটাগরি ডিলিট করলে এর ভেতরের প্যাকেজগুলোও ডিলিট হয়ে যাবে! নিশ্চিত?")) return;
-      try { await deleteDoc(doc(db,"categories",btn.dataset.cdel)); showMessage("ডিলিট হয়েছে।"); await loadCategories(); }
-      catch(e) { showMessage("ডিলিট হয়নি: "+e.message,"err"); }
-    });
-  });
-}
-
-$("categoryForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const id = $("categoryId").value.trim(), name = $("categoryName").value.trim();
-  if(!name) return;
-  try {
-    const ref = id ? doc(db,"categories",id) : doc(collection(db,"categories"));
-    await setDoc(ref,{name},{merge:true});
-    showMessage("ক্যাটাগরি সেভ হয়েছে।"); clearCategoryForm(); await loadCategories();
-  } catch(e) { showMessage("সেভ হয়নি: "+e.message,"err"); }
-});
-function clearCategoryForm(){ $("categoryForm").reset(); $("categoryId").value=""; $("saveCategory").textContent="Save Category"; }
-$("clearCategory").addEventListener("click",clearCategoryForm);
-
-/* PACKAGES */
-async function loadPackages() {
-  $("packagesList").textContent = "Packages লোড হচ্ছে...";
-  try {
-    const snap = await getDocs(collection(db,"packages"));
-    currentPackages = snap.docs.map(d=>({id:d.id,...d.data()}));
-    renderPackages();
-  } catch(error) { $("packagesList").textContent = "লোড হয়নি: "+error.message; }
-}
-
-function renderPackages() {
-  if (!currentPackages.length) { $("packagesList").innerHTML = '<p class="small">কোনো প্যাকেজ নেই।</p>'; return; }
-  $("packagesList").innerHTML = currentPackages.map(p=>{
-    const cat = currentCategories.find(c=>c.id===p.categoryId);
-    return `
-    <div class="package">
-      <h3>${escapeHTML(p.name)}</h3>
-      <p class="small">Category: <b>${cat ? escapeHTML(cat.name) : "Unknown"}</b></p>
-      <p class="small">${escapeHTML(p.diamonds)} Diamonds • ৳${escapeHTML(p.price)}</p>
-      <p class="small">Status: ${p.active===false?"Inactive":"Active"}</p>
-      <button data-edit="${escapeHTML(p.id)}">Edit</button>
-      <button class="danger" data-delete="${escapeHTML(p.id)}">Delete</button>
-    </div>
-  `}).join("");
-
-  document.querySelectorAll("[data-edit]").forEach(btn=>{
-    btn.addEventListener("click",()=>{
-      const p=currentPackages.find(x=>x.id===btn.dataset.edit);
-      if(!p)return;
-      $("packageId").value=p.id; $("packageCategory").value=p.categoryId || ""; $("packageName").value=p.name || "";
-      $("packageDiamonds").value=p.diamonds || 0; $("packagePrice").value=p.price || 0; $("packageActive").value=String(p.active!==false);
-      $("savePackage").textContent="Update Package"; $("packageForm").scrollIntoView({behavior:"smooth"});
-    });
-  });
-
-  document.querySelectorAll("[data-delete]").forEach(btn=>{
-    btn.addEventListener("click",async()=>{
-      if(!confirm("প্যাকেজ ডিলিট করতে চান?"))return;
-      try { await deleteDoc(doc(db,"packages",btn.dataset.delete)); showMessage("ডিলিট হয়েছে।"); await loadPackages(); }
-      catch(error) { showMessage("ডিলিট হয়নি: "+error.message,"err"); }
-    });
-  });
-}
-
-$("packageForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const id=$("packageId").value.trim();
-  const data={ categoryId:$("packageCategory").value, name:$("packageName").value.trim(), diamonds:Number($("packageDiamonds").value), price:Number($("packagePrice").value), active:$("packageActive").value==="true" };
-  if(!data.name || data.price<1 || !data.categoryId) return showMessage("সব তথ্য দিন।","err");
-  try {
-    const ref=id ? doc(db,"packages",id) : doc(collection(db,"packages"));
-    await setDoc(ref,data,{merge:true});
-    showMessage(id?"আপডেট হয়েছে।":"যোগ হয়েছে।"); clearPackageForm(); await loadPackages();
-  } catch(error) { showMessage("সেভ হয়নি: "+error.message,"err"); }
-});
-function clearPackageForm(){ $("packageForm").reset(); $("packageId").value=""; $("savePackage").textContent="Save Package"; }
-$("clearPackage").addEventListener("click",clearPackageForm);
-
-/* SETTINGS */
-async function loadSettings() {
-  try {
-    const snap=await getDoc(doc(db,"settings","store"));
-    if(!snap.exists())return;
-    const s=snap.data();
-    $("bkashNumber").value=s.bkashNumber || ""; $("nagadNumber").value=s.nagadNumber || "";
-    $("supportNumber").value=s.supportNumber || ""; $("messengerLink").value=s.messengerLink || "";
-    $("telegramLink").value=s.telegramLink || ""; $("logoUrl").value=s.logoUrl || "";
-    $("storeNotice").value=s.notice || ""; $("maintenanceMode").value=String(s.maintenanceMode===true);
-    
-    // লোড স্টোর রুলস
-    $("storeRules").value = s.storeRules || "";
-    
-  } catch(error) { showMessage("Settings লোড হয়নি।","err"); }
-}
-
-$("settingsForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const data={ bkashNumber:$("bkashNumber").value.trim(), nagadNumber:$("nagadNumber").value.trim(), supportNumber:$("supportNumber").value.trim(), messengerLink:$("messengerLink").value.trim(), telegramLink:$("telegramLink").value.trim(), logoUrl:$("logoUrl").value.trim(), notice:$("storeNotice").value.trim(), maintenanceMode:$("maintenanceMode").value==="true", storeRules:$("storeRules").value.trim() };
-  try { await setDoc(doc(db,"settings","store"),data,{merge:true}); showMessage("Settings সেভ হয়েছে।"); }
-  catch(error) { showMessage("সেভ হয়নি: "+error.message,"err"); }
-});
-
-document.querySelectorAll("[data-tab]").forEach(btn=>{
-  btn.addEventListener("click",()=>{
-    document.querySelectorAll("[data-tab]").forEach(b=>b.classList.remove("active"));
-    btn.classList.add("active");
-    ["orders","categories","packages","sliders","settings"].forEach(name=>{ $(name+"Tab").classList.toggle("hidden",name!==btn.dataset.tab); });
-  });
-});
-</script>
+    } catch (err) {
+      document.getElementById('root').innerHTML = `<div class="error-box"><h3>এরর:</h3><p>${err.message}</p></div>`;
+    }
+  </script>
 </body>
 </html>
